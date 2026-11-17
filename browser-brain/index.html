@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Browser Brain — a model that lives in this page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+  :root{
+    --bg:#070b12; --panel:#0d1420; --panel2:#111a2b; --line:#1e2c44;
+    --ink:#e8eef7; --dim:#8fa3bd; --faint:#5b6f8a;
+    --accent:#6ee7ff; --accent2:#a78bfa; --good:#34d399; --warn:#fbbf24; --bad:#f87171;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:var(--bg);color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  body{min-height:100vh;overflow-x:hidden}
+  #bgfx{position:fixed;inset:0;z-index:0;opacity:.5;pointer-events:none}
+  .wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:28px 18px 60px}
+  .kicker{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.32em;color:var(--accent);text-transform:uppercase}
+  h1{font-size:clamp(38px,7vw,62px);font-weight:700;line-height:1.02;letter-spacing:-.01em;margin:10px 0 8px}
+  h1 .grad{background:linear-gradient(92deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--dim);font-size:16px;line-height:1.55;max-width:620px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+  .badge{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;padding:6px 11px;border:1px solid var(--line);border-radius:999px;color:var(--dim);background:rgba(13,20,32,.7)}
+  .badge b{color:var(--ink);font-weight:500}
+  .badge.live{border-color:rgba(52,211,153,.5);color:var(--good)}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+  .card h2{font-size:13px;font-family:"IBM Plex Mono",monospace;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);margin-bottom:12px;font-weight:500}
+  .loadrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  button{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:15px;border:none;border-radius:11px;padding:12px 20px;cursor:pointer;background:linear-gradient(92deg,var(--accent),var(--accent2));color:#06121f;transition:transform .15s ease,opacity .15s ease}
+  button:hover{transform:translateY(-1px)}
+  button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--dim)}
+  .hint{color:var(--faint);font-size:13px;line-height:1.5}
+  .bar{height:8px;background:#0a101c;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:14px;display:none}
+  .bar i{display:block;height:100%;width:0%;background:linear-gradient(92deg,var(--accent),var(--accent2));transition:width .25s ease}
+  .barmeta{display:none;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--faint);margin-top:6px}
+  .statusline{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--dim);margin-top:10px;min-height:16px}
+  .statusline .ok{color:var(--good)} .statusline .err{color:var(--bad)} .statusline .warn{color:var(--warn)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .stat{background:#0a101c;border:1px solid var(--line);border-radius:12px;padding:12px}
+  .stat .v{font-size:20px;font-weight:700;font-family:"IBM Plex Mono",monospace}
+  .stat .l{font-size:11px;color:var(--faint);letter-spacing:.06em;text-transform:uppercase;margin-top:3px;line-height:1.4}
+  @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+  #chat{display:flex;flex-direction:column;gap:10px;max-height:46vh;overflow-y:auto;padding:4px 2px;scroll-behavior:smooth}
+  .msg{max-width:88%;padding:11px 14px;border-radius:14px;font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+  .msg.user{align-self:flex-end;background:#173a52;border:1px solid #1f4d6b;border-bottom-right-radius:4px}
+  .msg.bot{align-self:flex-start;background:#101a2c;border:1px solid var(--line);border-bottom-left-radius:4px}
+  .msg .who{display:block;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.18em;color:var(--faint);margin-bottom:5px;text-transform:uppercase}
+  .msg.bot .who{color:var(--accent)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+  .chip{font-size:13px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:#0a101c;color:var(--dim);cursor:pointer;transition:all .15s ease;font-weight:500}
+  .chip:hover:not(:disabled){border-color:var(--accent);color:var(--ink)}
+  .chip:disabled{opacity:.4;cursor:not-allowed}
+  .inputrow{display:flex;gap:10px;margin-top:12px}
+  #inp{flex:1;background:#0a101c;border:1px solid var(--line);border-radius:11px;color:var(--ink);font-family:"Space Grotesk",sans-serif;font-size:15px;padding:12px 14px;outline:none}
+  #inp:focus{border-color:var(--accent)}
+  #inp:disabled{opacity:.45}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media(max-width:640px){.steps{grid-template-columns:1fr}}
+  .step{background:#0a101c;border:1px solid var(--line);border-radius:12px;padding:14px}
+  .step .n{font-family:"IBM Plex Mono",monospace;color:var(--accent);font-size:12px;letter-spacing:.2em}
+  .step .t{font-weight:600;margin:6px 0 4px;font-size:15px}
+  .step .d{color:var(--dim);font-size:13px;line-height:1.55}
+  .foot{color:var(--faint);font-size:12px;line-height:1.6;margin-top:6px}
+  .foot code{font-family:"IBM Plex Mono",monospace;color:var(--dim)}
+  .caret{display:inline-block;width:8px;height:15px;background:var(--accent);vertical-align:-2px;margin-left:2px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+</style>
+</head>
+<body>
+<canvas id="bgfx"></canvas>
+<div class="wrap">
+  <div class="kicker anim">Experiment 01 · Browser-Native AI</div>
+  <h1 class="anim">Browser <span class="grad">Brain</span></h1>
+  <p class="sub anim">A real language model that downloads once, then lives entirely inside this web page. No server thinks for it. No API key. Nothing you type ever leaves this device.</p>
+
+  <div class="badges anim">
+    <span class="badge"><b>0</b> servers</span>
+    <span class="badge"><b>0</b> API keys</span>
+    <span class="badge"><b>$0</b> per token</span>
+    <span class="badge" id="deviceBadge">device: not loaded</span>
+    <span class="badge" id="netBadge">network after load: —</span>
+  </div>
+
+  <div class="card anim">
+    <h2>The Model</h2>
+    <div class="loadrow">
+      <button id="loadBtn">Load the model</button>
+      <span class="hint">SmolLM2-360M-Instruct, 4-bit quantized · ~230 MB one-time download, then cached in your browser. Best in Chrome, Edge, or Safari 26.</span>
+    </div>
+    <div class="bar" id="bar"><i id="barFill"></i></div>
+    <div class="barmeta" id="barMeta"><span id="barFile">—</span><span id="barPct">0%</span></div>
+    <div class="statusline" id="status">Status: waiting. The model files come from the Hugging Face CDN; after this load, the page works fully offline.</div>
+  </div>
+
+  <div class="card anim">
+    <h2>Talk to it</h2>
+    <div id="chat">
+      <div class="msg bot"><span class="who">Browser Brain</span>Load the model above, then ask me anything. I am small — 360 million parameters, running on your GPU — so expect a bright intern, not a genius. Everything I say is generated right here in this tab.</div>
+    </div>
+    <div class="chips">
+      <button class="chip preset" disabled>Write a haiku about a husky in the snow</button>
+      <button class="chip preset" disabled>Explain WebGPU like I'm five</button>
+      <button class="chip preset" disabled>Give me a 10-minute bodyweight finisher</button>
+      <button class="chip preset" disabled>Summarize: The mitochondria is the powerhouse of the cell. It generates most of the chemical energy needed to power the cell's biochemical reactions.</button>
+    </div>
+    <div class="inputrow">
+      <input id="inp" type="text" placeholder="Ask the page something…" disabled autocomplete="off">
+      <button id="sendBtn" disabled>Send</button>
+    </div>
+  </div>
+
+  <div class="card anim">
+    <h2>Receipts</h2>
+    <div class="stats">
+      <div class="stat"><div class="v" id="stDevice">—</div><div class="l">Inference device</div></div>
+      <div class="stat"><div class="v" id="stSpeed">—</div><div class="l">Tokens / sec (last reply)</div></div>
+      <div class="stat"><div class="v" id="stTokens">0</div><div class="l">Tokens generated, total</div></div>
+      <div class="stat"><div class="v" id="stCost">$0.00</div><div class="l">Cost so far, forever</div></div>
+    </div>
+  </div>
+
+  <div class="card anim">
+    <h2>How this works</h2>
+    <div class="steps">
+      <div class="step"><div class="n">01</div><div class="t">Download once</div><div class="d">The model's weights — the file that <em>is</em> the brain — are fetched from a public CDN and stored in your browser's cache.</div></div>
+      <div class="step"><div class="n">02</div><div class="t">Your GPU thinks</div><div class="d">WebGPU hands the page direct access to your graphics chip, the same hardware games use. The model runs there, token by token.</div></div>
+      <div class="step"><div class="n">03</div><div class="t">Nothing leaves</div><div class="d">After the download there are no network calls. Close your Wi-Fi and it still answers. Private by physics, not by policy.</div></div>
+    </div>
+    <p class="foot" style="margin-top:14px">Built with Transformers.js (Hugging Face) · Model: <code>onnx-community/SmolLM2-360M-Instruct</code>, dtype <code>q4</code> · Runtime: WebGPU with WASM fallback · One self-contained HTML file.</p>
+  </div>
+</div>
+
+<script>
+  // ambient background: slow drifting dot grid
+  (function(){
+    var c=document.getElementById('bgfx'),x=c.getContext('2d'),W,H,pts=[];
+    function rs(){W=c.width=innerWidth;H=c.height=innerHeight;}
+    rs();addEventListener('resize',rs);
+    for(var i=0;i<70;i++)pts.push({x:Math.random(),y:Math.random(),s:Math.random()*1.6+.4,v:Math.random()*.012+.003});
+    (function loop(t){
+      x.clearRect(0,0,W,H);
+      pts.forEach(function(p){
+        p.y-=p.v/100; if(p.y<-.02){p.y=1.02;p.x=Math.random();}
+        x.beginPath();x.arc(p.x*W,p.y*H,p.s,0,7);
+        x.fillStyle='rgba(110,231,255,.35)';x.fill();
+      });
+      requestAnimationFrame(loop);
+    })();
+    if(window.gsap){gsap.from('.anim',{y:22,opacity:0,duration:.9,stagger:.08,ease:'power3.out'});}
+  })();
+</script>
+
+<script type="module">
+  const MODEL_ID = 'onnx-community/SmolLM2-360M-Instruct';
+  const $ = id => document.getElementById(id);
+  const statusEl=$('status'), bar=$('bar'), barFill=$('barFill'), barMeta=$('barMeta'),
+        barFile=$('barFile'), barPct=$('barPct'), loadBtn=$('loadBtn'),
+        chatEl=$('chat'), inp=$('inp'), sendBtn=$('sendBtn');
+
+  let generator=null, tokenizerRef=null, busy=false, totalTokens=0;
+  const history=[{role:'system',content:'You are Browser Brain, a tiny language model running entirely inside a web page on the user\'s own device. Be helpful, concrete, and brief. Never claim to be a large cloud model.'}];
+
+  function setStatus(html){ statusEl.innerHTML='Status: '+html; }
+  function fmtMB(b){ return (b/1048576).toFixed(0)+' MB'; }
+
+  function addMsg(who, text){
+    const d=document.createElement('div');
+    d.className='msg '+(who==='You'?'user':'bot');
+    const w=document.createElement('span'); w.className='who'; w.textContent=who;
+    const body=document.createElement('span'); body.textContent=text;
+    d.appendChild(w); d.appendChild(body); chatEl.appendChild(d);
+    chatEl.scrollTop=chatEl.scrollHeight;
+    return body;
+  }
+
+  async function loadModel(){
+    loadBtn.disabled=true;
+    bar.style.display='block'; barMeta.style.display='flex';
+    setStatus('loading the runtime…');
+    let lib;
+    try{
+      lib = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4');
+    }catch(e){
+      setStatus('<span class="err">could not load the Transformers.js runtime from the CDN. Check the connection and reload the page.</span>');
+      loadBtn.disabled=false; return;
+    }
+    const { pipeline, env } = lib;
+    if(env){ env.allowLocalModels=false; }
+
+    const files={};
+    const progress_callback=(p)=>{
+      if(p && p.file){
+        if(p.status==='progress' && p.total){ files[p.file]={loaded:p.loaded||0,total:p.total}; }
+        if(p.status==='done'){ const f=files[p.file]; if(f){f.loaded=f.total;} }
+        let L=0,T=0; for(const k in files){L+=files[k].loaded;T+=files[k].total;}
+        if(T>0){
+          const pct=Math.min(100,Math.round(L/T*100));
+          barFill.style.width=pct+'%'; barPct.textContent=pct+'% · '+fmtMB(L)+' / '+fmtMB(T);
+          barFile.textContent=p.file.split('/').pop();
+        }
+      }
+      if(p && p.status==='ready'){ setStatus('<span class="ok">model ready.</span>'); }
+    };
+
+    const hasGPU = !!navigator.gpu;
+    const attempts = hasGPU
+      ? [{device:'webgpu',label:'WebGPU'},{device:'wasm',label:'WASM (CPU)'}]
+      : [{device:'wasm',label:'WASM (CPU)'}];
+
+    for(const a of attempts){
+      try{
+        setStatus('downloading + compiling the model on <b>'+a.label+'</b>… first load is the slow one.');
+        generator = await pipeline('text-generation', MODEL_ID, { dtype:'q4', device:a.device, progress_callback });
+        tokenizerRef = generator.tokenizer;
+        $('stDevice').textContent = a.device==='webgpu' ? 'GPU' : 'CPU';
+        $('deviceBadge').innerHTML = 'device: <b>'+a.label+'</b>';
+        $('deviceBadge').classList.add('live');
+        $('netBadge').innerHTML = 'network after load: <b>none</b>';
+        $('netBadge').classList.add('live');
+        barFill.style.width='100%'; barPct.textContent='100%';
+        setStatus('<span class="ok">model ready — running 100% on this device ('+a.label+').</span> Ask it something below.');
+        document.querySelectorAll('.preset').forEach(ch=>ch.disabled=false);
+        inp.disabled=false; sendBtn.disabled=false; inp.focus();
+        return;
+      }catch(e){
+        console.warn('load attempt failed on '+a.label, e);
+        generator=null;
+        if(a===attempts[attempts.length-1]){
+          setStatus('<span class="err">the model failed to load on both GPU and CPU paths. A browser with WebGPU (Chrome, Edge, Safari 26) gives the best shot — and the first download needs a solid connection.</span>');
+          loadBtn.disabled=false; loadBtn.textContent='Try again';
+        } else {
+          setStatus('<span class="warn">GPU path failed — falling back to CPU (WASM). It will work, just slower.</span>');
+        }
+      }
+    }
+  }
+
+  async function ask(text){
+    if(!generator || busy || !text.trim()) return;
+    busy=true; sendBtn.disabled=true; inp.disabled=true;
+    addMsg('You', text);
+    history.push({role:'user',content:text});
+    const body=addMsg('Browser Brain','');
+    const caret=document.createElement('span'); caret.className='caret'; body.appendChild(caret);
+
+    let out='', chunks=0; const t0=performance.now();
+    try{
+      const { TextStreamer } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4');
+      const streamer=new TextStreamer(tokenizerRef,{
+        skip_prompt:true, skip_special_tokens:true,
+        callback_function:(t)=>{ out+=t; chunks++; body.textContent=out; body.appendChild(caret); chatEl.scrollTop=chatEl.scrollHeight; }
+      });
+      const result=await generator(history,{ max_new_tokens:180, temperature:0.7, do_sample:true, top_p:0.9, streamer });
+      const finalMsg=result[0].generated_text[result[0].generated_text.length-1];
+      const finalText=(finalMsg && finalMsg.content) ? finalMsg.content : out;
+      body.textContent=finalText;
+      history.push({role:'assistant',content:finalText});
+      const secs=(performance.now()-t0)/1000;
+      const toks=chunks>0?chunks:Math.max(1,Math.round(finalText.length/4));
+      totalTokens+=toks;
+      $('stTokens').textContent=totalTokens;
+      $('stSpeed').textContent=(toks/secs).toFixed(1);
+    }catch(e){
+      console.error(e);
+      body.textContent='Something hiccuped mid-generation. Try a shorter prompt — I am a very small brain.';
+    }
+    busy=false; sendBtn.disabled=false; inp.disabled=false; inp.value=''; inp.focus();
+  }
+
+  loadBtn.addEventListener('click', loadModel);
+  sendBtn.addEventListener('click', ()=>ask(inp.value));
+  inp.addEventListener('keydown', e=>{ if(e.key==='Enter') ask(inp.value); });
+  document.querySelectorAll('.preset').forEach(ch=>{
+    ch.addEventListener('click', ()=>{ inp.value=''; ask(ch.textContent.trim()); });
+  });
+</script>
+</body>
+</html>
