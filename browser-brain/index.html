@@ -130,7 +130,7 @@
       <div class="step"><div class="n">02</div><div class="t">Your GPU thinks</div><div class="d">WebGPU hands the page direct access to your graphics chip, the same hardware games use. The model runs there, token by token.</div></div>
       <div class="step"><div class="n">03</div><div class="t">Nothing leaves</div><div class="d">After the download there are no network calls. Close your Wi-Fi and it still answers. Private by physics, not by policy.</div></div>
     </div>
-    <p class="foot" style="margin-top:14px">Built with Transformers.js (Hugging Face) · Model: <code>onnx-community/SmolLM2-360M-Instruct</code>, dtype <code>q4</code> · Runtime: WebGPU with WASM fallback · One self-contained HTML file.</p>
+    <p class="foot" style="margin-top:14px">Built with Transformers.js (Hugging Face) · Model: <code>onnx-community/SmolLM2-360M-Instruct-ONNX</code>, dtype <code>q4</code> · Runtime: WebGPU with WASM fallback · One self-contained HTML file.</p>
   </div>
 </div>
 
@@ -155,7 +155,7 @@
 </script>
 
 <script type="module">
-  const MODEL_ID = 'onnx-community/SmolLM2-360M-Instruct';
+  const MODEL_ID = 'onnx-community/SmolLM2-360M-Instruct-ONNX';
   const $ = id => document.getElementById(id);
   const statusEl=$('status'), bar=$('bar'), barFill=$('barFill'), barMeta=$('barMeta'),
         barFile=$('barFile'), barPct=$('barPct'), loadBtn=$('loadBtn'),
