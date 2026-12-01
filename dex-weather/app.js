@@ -17,7 +17,8 @@ const store = {
   set(k, v) { try { localStorage.setItem('dex.' + k, JSON.stringify(v)); } catch {} },
 };
 const defaultUnits = (navigator.language || 'en-US').match(/-(US|LR|MM)$/) ? 'us' : (navigator.language || '').startsWith('en-US') ? 'us' : 'metric';
-const settings = Object.assign({ units: defaultUnits, voiceOn: false, voiceName: '', wkUrl: '' }, store.get('settings', {}));
+const settings = Object.assign({ units: defaultUnits, voiceOn: true, voiceName: '', wkUrl: '' }, store.get('settings', {}));
+if (store.get('settingsV', 1) < 2) { settings.voiceOn = true; store.set('settingsV', 2); store.set('settings', settings); } // voice is on by default now
 const saveSettings = () => store.set('settings', settings);
 
 // ---------- mount ----------
@@ -453,6 +454,15 @@ function setVoice(on) {
   if (on) { const t = $('#bubbleText').textContent; if (t) speak(t, sayToken); }
 }
 $('#voiceBtn').addEventListener('click', () => setVoice(!settings.voiceOn));
+// Phones only allow speech after the first tap. Use that tap to have Dex say whatever is in his bubble.
+let voiceUnlocked = false;
+addEventListener('pointerdown', (e) => {
+  if (voiceUnlocked || !('speechSynthesis' in window)) return;
+  voiceUnlocked = true;
+  if (!settings.voiceOn || e.target.closest('#voiceBtn')) return;
+  const t = $('#bubbleText').textContent;
+  if (t && !speechSynthesis.speaking) speak(t, sayToken);
+}, { capture: true });
 
 // ---------- boot ----------
 $('#voiceBtn').setAttribute('aria-pressed', String(settings.voiceOn));
