@@ -1,0 +1,13 @@
+{
+  "name": "Dex Weather",
+  "short_name": "Dex",
+  "description": "Dex Gale finds your spot on the map and tells you what the sky is doing.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbfaf6",
+  "theme_color": "#fbfaf6",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
