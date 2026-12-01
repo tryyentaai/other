@@ -69,7 +69,7 @@ export async function reverseGeocode(lat, lon) {
   try {
     const b = await getJSON(`${BDC}?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
     const name = b.locality || b.city;
-    if (name) return { name, admin1: b.principalSubdivision || '', country: b.countryName || '', countryCode: b.countryCode || '', lat, lon };
+    if (name) return { name, admin1: b.principalSubdivision || '', country: (b.countryName || '').replace(/\s*\(the\)$/i, ''), countryCode: b.countryCode || '', lat, lon };
   } catch (e) { /* fallback */ }
   try {
     const n = await getJSON(`${NOMINATIM}/reverse?lat=${lat}&lon=${lon}&format=jsonv2&zoom=12&accept-language=en`);
@@ -81,27 +81,49 @@ export async function reverseGeocode(lat, lon) {
 }
 
 // City/town outline for the highlighter. Returns GeoJSON geometry or null.
+// The outline must actually contain the place's coordinates; otherwise we fall back to a circle on the exact spot.
 export async function boundary(place) {
-  try {
-    let url;
-    if (place.osm && place.osm.type) {
-      url = `${NOMINATIM}/lookup?osm_ids=${place.osm.type[0].toUpperCase()}${place.osm.id}&format=geojson&polygon_geojson=1&polygon_threshold=0.0015`;
-    } else {
-      const q = [place.name, place.admin1, place.country].filter(Boolean).join(', ');
-      url = `${NOMINATIM}/search?q=${encodeURIComponent(q)}&format=geojson&polygon_geojson=1&polygon_threshold=0.0015&limit=3&featureType=settlement`;
-    }
-    const j = await getJSON(url, { timeout: 8000 });
-    const f = (j.features || []).find(f => /Polygon/.test(f.geometry?.type) && near(f, place));
-    return f ? f.geometry : null;
-  } catch (e) { return null; }
+  const base = { format: 'geojson', polygon_geojson: '1', polygon_threshold: '0.0015', limit: '5', 'accept-language': 'en' };
+  const cc = (place.countryCode || '').toLowerCase();
+  if (/^[a-z]{2}$/.test(cc)) base.countrycodes = cc;
+  const tries = [];
+  if (place.osm && place.osm.type) tries.push(`${NOMINATIM}/lookup?osm_ids=${place.osm.type[0].toUpperCase()}${place.osm.id}&format=geojson&polygon_geojson=1&polygon_threshold=0.0015`);
+  tries.push(`${NOMINATIM}/search?` + new URLSearchParams({ ...base, city: place.name, ...(place.admin1 ? { state: place.admin1 } : {}) }));
+  tries.push(`${NOMINATIM}/search?` + new URLSearchParams({ ...base, q: [place.name, place.admin1].filter(Boolean).join(', '), featureType: 'settlement' }));
+  for (const url of tries) {
+    try {
+      const j = await getJSON(url, { timeout: 7000 });
+      const g = bestOutline(j.features || [], place);
+      if (g) return g;
+    } catch (e) { /* try next */ }
+  }
+  return null;
 }
-function near(f, p) {
-  const b = f.bbox; // [minLon, minLat, maxLon, maxLat]
-  if (!b) return true;
-  const pad = 0.15;
-  const inside = p.lon >= b[0] - pad && p.lon <= b[2] + pad && p.lat >= b[1] - pad && p.lat <= b[3] + pad;
-  const tooBig = (b[2] - b[0]) > 3 || (b[3] - b[1]) > 3; // states/countries are not a "city"
-  return inside && !tooBig;
+
+export function bestOutline(features, place) {
+  const pt = [+place.lon, +place.lat];
+  for (const f of features) {
+    const g = f.geometry;
+    if (!g || !/Polygon/.test(g.type)) continue;
+    const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+    const b = bboxOf(polys);
+    if ((b[2] - b[0]) > 2.5 || (b[3] - b[1]) > 2.5) continue;          // a county/state, not a town
+    if (polys.some(rings => inRing(pt, rings[0]) && !rings.slice(1).some(h => inRing(pt, h)))) return g;
+  }
+  return null;
+}
+function bboxOf(polys) {
+  const b = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const rings of polys) for (const [x, y] of rings[0]) { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); }
+  return b;
+}
+function inRing([x, y], ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
 }
 
 // ---------------- forecast ----------------

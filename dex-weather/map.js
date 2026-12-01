@@ -29,8 +29,8 @@ export function mountMap(el) {
     if (geometry) {
       hl = L.geoJSON(geometry, { style: { className: 'hl', color: '#1d2433', weight: 2, dashArray: '2 5', fillColor: '#f3ef6b', fillOpacity: 0.62, opacity: 0.85 } });
       bounds = hl.getBounds();
-      // A huge "boundary" means we got a county/state; keep the view tight on the point instead.
-      if (bounds.getNorthEast().distanceTo(bounds.getSouthWest()) > 120000) { hl = null; bounds = null; }
+      // Never frame the map on an outline that doesn't hold the place itself, or one the size of a county.
+      if (!bounds.contains(target) || bounds.getNorthEast().distanceTo(bounds.getSouthWest()) > 120000) { hl = null; bounds = null; }
     }
     if (!bounds) {
       hl = L.circle(target, { radius: 2600, className: 'hl', color: '#1d2433', weight: 2, dashArray: '2 5', fillColor: '#f3ef6b', fillOpacity: 0.62 });

@@ -1,5 +1,5 @@
 // App shell offline cache. Weather data is never served stale from here; the app keeps its own 10-minute cache.
-const V = 'dex-v2';
+const V = 'dex-v3';
 const CDN = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'providers.js', 'map.js', 'fx.js', 'dex.js', 'script.js', 'fmt.js', 'conditions.js', 'icon.svg', 'manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL).then(() => Promise.all(CDN.map(u => fetch(u, { mode: 'cors' }).then(r => r.ok && c.put(u, r)).catch(() => {}))))).then(() => self.skipWaiting())); });
