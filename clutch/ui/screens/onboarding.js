@@ -184,7 +184,7 @@ export function startOnboarding(el, ctx, { mode = 'self', startAt = 'welcome' } 
       <div class="list ob-done-list">${rows.map(r => {
         const c = getCard(r.best?.cardId, temp);
         const m = catMeta(r.category);
-        return `<div class="row"><span class="row-ico">${icon(m.icon)}</span><span class="row-main"><span class="row-title">${esc(m.short)}</span><span class="row-sub">Use ${esc(c ? cardLabel(c) : '—')}</span></span>
+        return `<div class="row"><span class="row-ico" data-hue="${m.id}">${icon(m.icon)}</span><span class="row-main"><span class="row-title">${esc(m.short)}</span><span class="row-sub">Use ${esc(c ? cardLabel(c) : '—')}</span></span>
           <span class="row-end">${c ? cardArt(c, { size: 'xs', label: false }) : ''}<span class="num" style="color:var(--good);font-weight:600">${esc(rateToken(r.best?.headline || ''))}</span></span></div>`;
       }).join('')}</div>
       <div class="ob-foot">

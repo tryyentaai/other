@@ -1,4 +1,5 @@
 // Lock-screen cheat-sheet wallpaper: 1179×2556 PNG (iPhone 15/16 Pro native) in Midnight Vault style.
+const HUE = { dining:'#FF8A4C', groceries:'#3DF0A6', gas:'#FFC93C', ev_charging:'#7CF0E0', travel:'#62B2FF', flights:'#62B2FF', hotels:'#A592FF', car_rental:'#6FD0FF', transit:'#63D3FF', rideshare:'#FF6FB5', streaming:'#FF5C9E', drugstores:'#4FE0C8', online_retail:'#FFB347', wholesale:'#7FA6FF', home_improvement:'#FF9F5A', entertainment:'#E07BFF', phone_internet:'#6EC1FF', utilities:'#FFD166', department_stores:'#F78CC4', fitness:'#9BF06E', other:'#F4C85A' };
 // The top ~40% stays empty so the iOS clock and widgets sit on clean background.
 import { drawIcon } from './icons.js';
 import { artOf } from './cardart.js';
@@ -50,7 +51,7 @@ export async function renderWallpaper(rows, { title = 'Which card?', footnote = 
   for (let y = 0; y < WP_H; y += 3) { ctx.fillStyle = `rgba(246,240,227,${Math.random() * 0.012})`; ctx.fillRect(0, y, WP_W, 1); }
   // monogram watermark behind the clock
   ctx.save(); ctx.globalAlpha = 0.05; ctx.translate(WP_W / 2, 760);
-  rrect(ctx, -330, -210, 660, 420, 60); ctx.fillStyle = '#E8C77E'; ctx.fill();
+  rrect(ctx, -330, -210, 660, 420, 60); ctx.fillStyle = '#F4C85A'; ctx.fill();
   ctx.globalCompositeOperation = 'destination-out';
   ctx.beginPath(); ctx.arc(330, 0, 150, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
@@ -78,9 +79,9 @@ export async function renderWallpaper(rows, { title = 'Which card?', footnote = 
   ctx.fillText(footnote || 'Your Clutch cheat sheet', ix, py + 152);
   // mini monogram, top right
   ctx.save(); ctx.translate(px + pw - 56 - 70, py + 66);
-  rrect(ctx, 0, 0, 70, 46, 9); ctx.fillStyle = '#E8C77E'; ctx.fill();
+  rrect(ctx, 0, 0, 70, 46, 9); ctx.fillStyle = '#F4C85A'; ctx.fill();
   ctx.globalCompositeOperation = 'destination-out'; ctx.beginPath(); ctx.arc(70, 23, 16, 0, Math.PI * 2); ctx.fill();
-  ctx.globalCompositeOperation = 'source-over'; ctx.beginPath(); ctx.arc(70, 23, 7, 0, Math.PI * 2); ctx.fillStyle = '#E8C77E'; ctx.fill();
+  ctx.globalCompositeOperation = 'source-over'; ctx.beginPath(); ctx.arc(70, 23, 7, 0, Math.PI * 2); ctx.fillStyle = '#F4C85A'; ctx.fill();
   ctx.restore();
 
   // rows
@@ -88,7 +89,7 @@ export async function renderWallpaper(rows, { title = 'Which card?', footnote = 
   rows.slice(0, n).forEach((r, i) => {
     if (i > 0) { ctx.fillStyle = 'rgba(246,240,227,0.08)'; ctx.fillRect(ix, y - 2, pw - 112, 2); }
     const cy = y + rowH / 2;
-    drawIcon(ctx, r.icon, ix, cy - 24, 48, '#E8C77E', 1.75);
+    drawIcon(ctx, r.icon, ix, cy - 24, 48, HUE[r.category] || HUE[r.icon] || '#F4C85A', 1.75);
     ctx.fillStyle = '#F6F0E3';
     // shrink long labels ("Online shopping", "Warehouse clubs") before resorting to an ellipsis
     let fs = 38;

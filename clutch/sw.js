@@ -1,7 +1,7 @@
 // Clutch offline shell. Network-first for our own files (updates land right away),
 // cache as the offline fallback. Google Fonts are cached on first use.
 // Bump VERSION whenever the file list changes.
-const VERSION = 'clutch-v1.0.1';
+const VERSION = 'clutch-v1.1.0';
 const FONT_CACHE = 'clutch-fonts-v1';
 const SHELL = [
   './', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',

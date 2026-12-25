@@ -72,7 +72,7 @@ export function createInsights(root, ctx) {
       <div class="list">${gaps.slice(0, 5).map(g => {
         const m = catMeta(g.category);
         const sug = g.suggestion ? getCard(g.suggestion.cardId, s) : null;
-        return `<div class="gap-card"><span class="row-ico">${icon(m.icon)}</span>
+        return `<div class="gap-card"><span class="row-ico" data-hue="${m.id}">${icon(m.icon)}</span>
           <div class="row-main"><div class="row-title">${esc(m.label)}</div>
             <div class="row-sub">${esc(g.note || (sug ? `${sug.short || sug.name} would earn more here.` : ''))}</div>
             ${sug ? `<div class="row-sub" style="margin-top:6px">${cardArt(sug, { size: 'xs', label: false, cls: 'inline-art' })}</div>` : ''}</div>

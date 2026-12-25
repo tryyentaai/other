@@ -10,13 +10,13 @@
   --vault-3: #2E2A21;
   --ivory: #F6F0E3;
   --fog: #B4AB9B;
-  --champagne: #E8C77E;
-  --champagne-2: #B8924A;
+  --champagne: #F4C85A;
+  --champagne-2: #C99332;
   --champagne-ink: #1A1407;
-  --mint: #5CE1A2;
-  --coral: #FF7B5E;
-  --sky: #8DB7FF;
-  --plum: #B9A0FF;
+  --mint: #3DF0A6;
+  --coral: #FF6A4D;
+  --sky: #62B2FF;
+  --plum: #B58DFF;
 
   /* semantic */
   --bg: var(--vault-0);
@@ -37,11 +37,11 @@
   --glass-line: rgba(246, 240, 227, 0.09);
   --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 18px 40px -18px rgba(0, 0, 0, 0.8);
   --focus: 0 0 0 3px var(--bg), 0 0 0 5px var(--champagne);
-  --tint-good: rgba(92, 225, 162, 0.12);
-  --tint-warn: rgba(255, 123, 94, 0.12);
-  --tint-info: rgba(141, 183, 255, 0.12);
-  --tint-limited: rgba(185, 160, 255, 0.13);
-  --tint-accent: rgba(232, 199, 126, 0.12);
+  --tint-good: rgba(61, 240, 166, 0.14);
+  --tint-warn: rgba(255, 106, 77, 0.15);
+  --tint-info: rgba(98, 178, 255, 0.14);
+  --tint-limited: rgba(181, 141, 255, 0.16);
+  --tint-accent: rgba(244, 200, 90, 0.15);
 
   /* type */
   --f-display: "Fraunces", "Iowan Old Style", Georgia, serif;
@@ -718,7 +718,7 @@ table.data td.miss { color: var(--warn); font-weight: 600; }
 /* ── onboarding ───────────────────────────────────────── */
 .onboarding { position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow-y: auto; overscroll-behavior: contain; }
 .ob-step { min-height: 100dvh; display: flex; flex-direction: column; padding: calc(var(--safe-t) + 18px) var(--margin) calc(var(--safe-b) + 24px); max-width: 980px; margin: 0 auto; }
-.ob-welcome { justify-content: space-between; text-align: center; background: radial-gradient(90% 50% at 70% 18%, rgba(232, 199, 126, .12), transparent 70%); max-width: none; }
+.ob-welcome { justify-content: space-between; text-align: center; background: radial-gradient(90% 50% at 70% 18%, rgba(244, 200, 90, .16), transparent 70%), radial-gradient(70% 40% at 15% 40%, rgba(255, 92, 158, .10), transparent 70%); max-width: none; }
 [data-theme="light"] .ob-welcome { background: radial-gradient(90% 50% at 70% 18%, rgba(143, 106, 38, .1), transparent 70%); }
 .ob-welcome .hero3d { height: clamp(260px, 42vh, 380px); margin: 0 calc(var(--margin) * -1); }
 .ob-brand { display: flex; align-items: center; justify-content: center; gap: 10px; padding-top: 6px; }
@@ -787,3 +787,139 @@ html.is-onboarding .toast, html.sheet-open .toast { bottom: calc(var(--safe-b) +
   .page-title { font-size: var(--t-4xl); }
 }
 @media (hover: hover) { .cheat-tile, .coupon, .pick, .row { transition: background-color .2s, border-color .2s; } }
+
+
+/* ================================================================
+   VIVID LAYER — livelier palette: richer gold, a color per category,
+   aurora glow behind content, gradient primary actions.
+   ================================================================ */
+:root {
+  --rose: #FF5C9E;
+  --teal: #2FE3D0;
+  --tangerine: #FF9A3D;
+  --grad-primary: linear-gradient(135deg, #FFE08A 0%, #F4C85A 42%, #FF9A3D 100%);
+  --grad-brand: linear-gradient(120deg, #FFE08A 0%, #F4C85A 40%, #FF8E5E 75%, #FF5C9E 100%);
+  --aurora-a: rgba(244, 200, 90, 0.20);
+  --aurora-b: rgba(255, 92, 158, 0.16);
+  --aurora-c: rgba(47, 227, 208, 0.13);
+  --aurora-d: rgba(98, 178, 255, 0.10);
+}
+[data-theme="light"] {
+  --rose: #B8326E;
+  --teal: #0B7A70;
+  --tangerine: #A85300;
+  --grad-primary: linear-gradient(135deg, #FFD86E 0%, #F4B740 45%, #F58A2E 100%);
+  --grad-brand: linear-gradient(120deg, #9A6A12 0%, #B9761A 45%, #C2501A 75%, #B8326E 100%);
+  --aurora-a: rgba(244, 183, 64, 0.20);
+  --aurora-b: rgba(255, 92, 158, 0.10);
+  --aurora-c: rgba(47, 227, 208, 0.13);
+  --aurora-d: rgba(98, 178, 255, 0.10);
+}
+
+/* Aurora: soft color fields behind everything (fixed, cheap, no animation cost) */
+body::before {
+  content: ""; position: fixed; inset: -10vh -10vw; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(42vmax 32vmax at 8% 2%, var(--aurora-a), transparent 70%),
+    radial-gradient(38vmax 30vmax at 96% 10%, var(--aurora-b), transparent 70%),
+    radial-gradient(40vmax 34vmax at 85% 92%, var(--aurora-c), transparent 72%),
+    radial-gradient(36vmax 30vmax at 4% 70%, var(--aurora-d), transparent 72%);
+}
+html, body { background-color: var(--bg); }
+body { background: transparent; }
+html { background: var(--bg); }
+
+/* Brand wordmark picks up the gradient */
+.brand-word {
+  background: var(--grad-brand); -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent;
+}
+@media (forced-colors: active) { .brand-word { color: CanvasText; -webkit-text-fill-color: CanvasText; background: none; } }
+
+/* Primary actions: warm gold→tangerine gradient, dark ink in both themes (≥ 8:1) */
+.btn-primary, [data-theme="light"] .btn-primary {
+  background: var(--grad-primary); color: #1A1407;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .45) inset, 0 12px 28px -12px rgba(255, 154, 61, .55);
+}
+.btn-primary:active { filter: saturate(1.15) brightness(.96); }
+
+/* Dock: active pill glows with the brand gradient */
+.dock-indicator {
+  background: linear-gradient(135deg, rgba(255, 224, 138, .20), rgba(255, 154, 61, .16) 60%, rgba(255, 92, 158, .14));
+  box-shadow: 0 0 0 1px rgba(244, 200, 90, .28) inset, 0 6px 18px -8px rgba(255, 154, 61, .5);
+}
+[data-theme="light"] .dock-indicator {
+  background: linear-gradient(135deg, rgba(244, 183, 64, .26), rgba(245, 138, 46, .18) 60%, rgba(184, 50, 110, .12));
+}
+
+/* ---------- Category hues ---------- */
+[data-hue] { --hue: var(--accent); }
+[data-hue="dining"]            { --hue: #FF8A4C; }
+[data-hue="groceries"]         { --hue: #3DF0A6; }
+[data-hue="gas"]               { --hue: #FFC93C; }
+[data-hue="ev_charging"]       { --hue: #7CF0E0; }
+[data-hue="travel"]            { --hue: #62B2FF; }
+[data-hue="flights"]           { --hue: #62B2FF; }
+[data-hue="hotels"]            { --hue: #A592FF; }
+[data-hue="car_rental"]        { --hue: #6FD0FF; }
+[data-hue="transit"]           { --hue: #63D3FF; }
+[data-hue="rideshare"]         { --hue: #FF6FB5; }
+[data-hue="streaming"]         { --hue: #FF5C9E; }
+[data-hue="drugstores"]        { --hue: #4FE0C8; }
+[data-hue="online_retail"]     { --hue: #FFB347; }
+[data-hue="wholesale"]         { --hue: #7FA6FF; }
+[data-hue="home_improvement"]  { --hue: #FF9F5A; }
+[data-hue="entertainment"]     { --hue: #E07BFF; }
+[data-hue="phone_internet"]    { --hue: #6EC1FF; }
+[data-hue="utilities"]         { --hue: #FFD166; }
+[data-hue="department_stores"] { --hue: #F78CC4; }
+[data-hue="fitness"]           { --hue: #9BF06E; }
+[data-hue="other"]             { --hue: #F4C85A; }
+/* Light theme: deeper versions so icons and labels keep ≥ 4.5:1 on white */
+[data-theme="light"] [data-hue="dining"]            { --hue: #B4470F; }
+[data-theme="light"] [data-hue="groceries"]         { --hue: #0A6E46; }
+[data-theme="light"] [data-hue="gas"]               { --hue: #8A5D00; }
+[data-theme="light"] [data-hue="ev_charging"]       { --hue: #0A6F66; }
+[data-theme="light"] [data-hue="travel"],
+[data-theme="light"] [data-hue="flights"]           { --hue: #1D5DBF; }
+[data-theme="light"] [data-hue="hotels"]            { --hue: #5340B8; }
+[data-theme="light"] [data-hue="car_rental"],
+[data-theme="light"] [data-hue="transit"],
+[data-theme="light"] [data-hue="phone_internet"]    { --hue: #18649F; }
+[data-theme="light"] [data-hue="rideshare"]         { --hue: #A82D6F; }
+[data-theme="light"] [data-hue="streaming"]         { --hue: #B0274F; }
+[data-theme="light"] [data-hue="drugstores"]        { --hue: #0A6E60; }
+[data-theme="light"] [data-hue="online_retail"]     { --hue: #975400; }
+[data-theme="light"] [data-hue="wholesale"]         { --hue: #304FB4; }
+[data-theme="light"] [data-hue="home_improvement"]  { --hue: #A64B14; }
+[data-theme="light"] [data-hue="entertainment"]     { --hue: #8136B5; }
+[data-theme="light"] [data-hue="utilities"]         { --hue: #7D6000; }
+[data-theme="light"] [data-hue="department_stores"] { --hue: #A3327A; }
+[data-theme="light"] [data-hue="fitness"]           { --hue: #3A7419; }
+[data-theme="light"] [data-hue="other"]             { --hue: #7D5C1D; }
+
+/* Cheat-sheet tiles: tinted glass in their category color */
+.cheat-tile[data-hue] {
+  background:
+    radial-gradient(120% 90% at 0% 0%, color-mix(in oklab, var(--hue) 22%, transparent), transparent 62%),
+    var(--surface);
+  border-color: color-mix(in oklab, var(--hue) 34%, var(--line));
+}
+.cheat-tile[data-hue]:hover { border-color: color-mix(in oklab, var(--hue) 60%, var(--line)); }
+.cheat-tile[data-hue] .cheat-top .ico {
+  color: var(--hue); box-sizing: content-box; padding: 7px; border-radius: 11px;
+  background: color-mix(in oklab, var(--hue) 18%, transparent);
+}
+.cheat-tile[data-hue] .cheat-rate { color: var(--hue); }
+[data-theme="light"] .cheat-tile[data-hue] {
+  background: radial-gradient(120% 90% at 0% 0%, color-mix(in oklab, var(--hue) 12%, transparent), transparent 62%), var(--surface);
+}
+
+/* Row icons (suggestions, near me, gaps, onboarding preview) */
+.row-ico[data-hue] { color: var(--hue); background: color-mix(in oklab, var(--hue) 16%, var(--raised)); }
+.sug .row-ico[data-hue] { background: color-mix(in oklab, var(--hue) 16%, var(--surface)); }
+
+/* Quick chips get a colored icon and a hint of tint */
+.chip[data-hue] .ico { color: var(--hue); }
+.chip[data-hue] { border-color: color-mix(in oklab, var(--hue) 30%, var(--line)); }
+.chip[data-hue]:hover { background: color-mix(in oklab, var(--hue) 12%, transparent); }

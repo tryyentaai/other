@@ -84,7 +84,7 @@ export function createPay(root, ctx) {
         </form>
         <div class="chips scroll quick" style="order:3" aria-label="Quick picks">
           <button type="button" class="chip near press" data-near>${icon('near-me')}Near me</button>
-          ${QUICK.map(x => `<button type="button" class="chip press" data-q="${esc(x.q)}">${icon(catMeta(x.cat).icon)}${esc(x.label)}</button>`).join('')}
+          ${QUICK.map(x => `<button type="button" class="chip press" data-hue="${x.cat}" data-q="${esc(x.q)}">${icon(catMeta(x.cat).icon)}${esc(x.label)}</button>`).join('')}
         </div>
         <div class="answer-pane" style="order:4" aria-live="off"></div>
         <section class="section" data-expiring style="order:6" aria-labelledby="exp-h"></section>
@@ -146,7 +146,7 @@ export function createPay(root, ctx) {
     sugEl.innerHTML = sugs.map((s, i) => {
       const m = catMeta(s.cat);
       return `<button type="button" class="sug" role="option" id="sug-${i}" aria-selected="false" data-i="${i}" tabindex="-1">
-        <span class="row-ico">${icon(m.icon)}</span>
+        <span class="row-ico" data-hue="${m.id}">${icon(m.icon)}</span>
         <span><span class="sug-name">${esc(s.name)}</span><br><span class="sug-cat">${s.type === 'merchant' ? esc(m.label) : 'Any store'}</span></span>
         ${hasWallet ? `<span class="sug-best">${bestLine(s.type === 'merchant' ? { merchantId: s.id, category: s.cat } : { category: s.id })}</span>` : ''}
       </button>`;
@@ -255,7 +255,7 @@ export function createPay(root, ctx) {
             const m = catMeta(p.category);
             const r = rank({ category: p.category, merchantId: p.merchantId }, s).filter(x => !x.excluded)[0];
             return `<button type="button" class="row press" data-i="${i}">
-              <span class="row-ico">${icon(m.icon)}</span>
+              <span class="row-ico" data-hue="${m.id}">${icon(m.icon)}</span>
               <span class="row-main"><span class="row-title">${esc(p.name)}</span><span class="row-sub">${esc(m.label)} · <span class="near-dist">${esc(fmtDistance(p.distance))}</span></span></span>
               ${r ? `<span class="row-end">${cardArt(r.card, { item: r.item, size: 'xs', label: false })}<span class="num" style="color:var(--good);font-weight:600">${esc(rateToken(r.headline))}</span></span>` : ''}
             </button>`;
@@ -317,7 +317,7 @@ export function createPay(root, ctx) {
         const card = r.best ? getCard(r.best.cardId, s) : null;
         const item = s.wallet.find(w => w.cardId === r.best?.cardId);
         const m = catMeta(r.category);
-        return `<button type="button" class="cheat-tile press" data-cheat="${esc(r.category)}">
+        return `<button type="button" class="cheat-tile press" data-hue="${esc(r.category)}" data-cheat="${esc(r.category)}">
           <span class="cheat-top">${icon(m.icon)}<span class="cheat-rate">${esc(rateToken(r.best?.headline || ''))}</span></span>
           <span class="cheat-label">${esc(m.short)}</span>
           <span class="cheat-card">${card ? cardArt(card, { item, size: 'xs', label: false }) : ''}<span class="cheat-name"><span class="sr-only">use </span>${esc(card ? cardLabel(card, item) : 'any card')}</span></span><span class="sr-only">, ${esc(r.best?.headline || '')}</span>

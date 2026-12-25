@@ -41,7 +41,7 @@ export function renderAnswer(el, { query = '', resolution = {}, results = [] }, 
       <h2 class="answer-head" tabindex="-1">What kind of place is it?</h2>
       <p class="muted">Pick the closest match and Clutch will choose your card.</p></div>
       <div class="chips" style="justify-content:center;margin-top:16px">
-        ${cats.map(c => `<button type="button" class="chip press" data-cat="${c.id}">${icon(c.icon)}${esc(c.label)}</button>`).join('')}
+        ${cats.map(c => `<button type="button" class="chip press" data-hue="${c.id}" data-cat="${c.id}">${icon(c.icon)}${esc(c.label)}</button>`).join('')}
       </div></div>`;
     el.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => handlers.onPick?.({ kind: 'category', category: b.dataset.cat, label: catMeta(b.dataset.cat).label, amount: resolution.amount }));
     announce(`Not sure what ${query} is. Pick a type of place.`);
@@ -103,7 +103,7 @@ export function renderAnswer(el, { query = '', resolution = {}, results = [] }, 
         <button type="button" role="radio" aria-checked="${handlers.valuation === 'travel'}" data-val="travel">${icon('flights')}Travel</button>
       </div></div>` : ''}
     ${alts.length ? `<div class="resolved">Not what you meant?<div class="chips">
-      ${alts.map((a, i) => `<button type="button" class="chip press" data-alt="${i}">${icon(catMeta(a.category).icon)}${esc(a.label || catMeta(a.category).label)}</button>`).join('')}</div></div>` : ''}
+      ${alts.map((a, i) => `<button type="button" class="chip press" data-hue="${a.category}" data-alt="${i}">${icon(catMeta(a.category).icon)}${esc(a.label || catMeta(a.category).label)}</button>`).join('')}</div></div>` : ''}
   </article>`;
 
   el.querySelectorAll('[data-alt]').forEach(b => b.onclick = () => {
