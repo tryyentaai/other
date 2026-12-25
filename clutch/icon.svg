@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="70%" cy="18%" r="95%">
+      <stop offset="0" stop-color="#2C251A"/>
+      <stop offset=".55" stop-color="#15130F"/>
+      <stop offset="1" stop-color="#0D0C0A"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F7E4B2"/>
+      <stop offset=".45" stop-color="#E8C77E"/>
+      <stop offset="1" stop-color="#A47D3B"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".40"/>
+      <stop offset=".5" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect id="ground" width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g id="mark">
+    <path d="M110 148H370A34 34 0 0 1 404 182V190A66 66 0 0 0 404 322V330A34 34 0 0 1 370 364H110A34 34 0 0 1 76 330V182A34 34 0 0 1 110 148Z" fill="url(#gold)"/>
+    <path d="M110 148H370A34 34 0 0 1 404 182V190A66 66 0 0 0 404 322V330A34 34 0 0 1 370 364H110A34 34 0 0 1 76 330V182A34 34 0 0 1 110 148Z" fill="url(#sheen)"/>
+    <rect x="114" y="214" width="56" height="42" rx="9" fill="#1A1407" fill-opacity=".2"/>
+    <circle cx="404" cy="256" r="32" fill="url(#gold)"/>
+    <circle cx="404" cy="256" r="32" fill="url(#sheen)"/>
+  </g>
+</svg>

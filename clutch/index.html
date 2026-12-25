@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-text="normal" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clutch — the right card, every time</title>
+<meta name="description" content="Clutch tells you which credit card to use at any store, tracks the credits you'd forget, and never asks for a bank login.">
+<meta name="theme-color" content="#0D0C0A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0D0C0A">
+<meta name="color-scheme" content="dark light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Clutch">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,700&display=swap">
+<link rel="stylesheet" href="styles.css">
+<link rel="modulepreload" href="app.js">
+<script>
+  // Apply saved theme/text/motion before first paint (no flash, no layout shift).
+  (function () {
+    try {
+      var s = (JSON.parse(localStorage.getItem('clutch:v1') || '{}').settings) || {};
+      var d = document.documentElement;
+      var t = s.theme || 'dark';
+      if (t === 'auto') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      d.dataset.theme = t;
+      d.dataset.text = s.textSize || 'normal';
+      d.dataset.motion = s.motion || 'full';
+      var st = JSON.parse(localStorage.getItem('clutch:v1') || '{}');
+      if (!st.onboarded && !/[#&]w=/.test(location.hash)) d.classList.add('is-onboarding');
+    } catch (e) { document.documentElement.classList.add('is-onboarding'); }
+  })();
+</script>
+<script defer src="vendor/gsap.min.js"></script>
+<script defer src="vendor/ScrollTrigger.min.js"></script>
+<script defer src="vendor/Draggable.min.js"></script>
+<script defer src="vendor/qrcode.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<div id="boot" aria-hidden="true"><style>#boot{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#0D0C0A;transition:opacity .4s}#boot.gone{opacity:0;pointer-events:none}#boot svg{width:72px;height:50px;animation:bootp 1.4s ease-in-out infinite}@keyframes bootp{50%{transform:scale(.92);opacity:.7}}@media (prefers-reduced-motion:reduce){#boot svg{animation:none}}html[data-theme=light] #boot{background:#F7F3EA}</style><svg viewBox="0 0 40 28"><path d="M6 1H31A5 5 0 0 1 36 6V6.8A7.2 7.2 0 0 0 36 21.2V22A5 5 0 0 1 31 27H6A5 5 0 0 1 1 22V6A5 5 0 0 1 6 1Z" fill="#E8C77E"/><circle cx="36" cy="14" r="3.4" fill="#E8C77E"/></svg></div>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div id="app">
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <a class="brand press" href="./" aria-label="Clutch home" data-tab-link="pay">
+        <svg class="brand-mark" viewBox="0 0 40 28" aria-hidden="true"><defs><linearGradient id="bm-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7E4B2"/><stop offset=".5" stop-color="#E8C77E"/><stop offset="1" stop-color="#A47D3B"/></linearGradient><symbol id="bm" viewBox="0 0 40 28"><path d="M6 1H31A5 5 0 0 1 36 6V6.8A7.2 7.2 0 0 0 36 21.2V22A5 5 0 0 1 31 27H6A5 5 0 0 1 1 22V6A5 5 0 0 1 6 1Z" fill="url(#bm-g)"/><circle cx="36" cy="14" r="3.4" fill="url(#bm-g)"/></symbol></defs><use href="#bm"/></svg>
+        <span class="brand-word">Clutch</span>
+      </a>
+      <p class="topbar-title" id="topbar-title" aria-hidden="true"></p>
+      <div class="topbar-actions" id="topbar-actions"></div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="screen" id="screen-pay" data-tab="pay" aria-labelledby="t-pay"></section>
+    <section class="screen" id="screen-wallet" data-tab="wallet" aria-labelledby="t-wallet" hidden></section>
+    <section class="screen" id="screen-perks" data-tab="perks" aria-labelledby="t-perks" hidden></section>
+    <section class="screen" id="screen-insights" data-tab="insights" aria-labelledby="t-insights" hidden></section>
+    <section class="screen" id="screen-more" data-tab="more" aria-labelledby="t-more" hidden></section>
+  </main>
+
+  <nav class="dock" id="dock" aria-label="Main">
+    <div class="dock-inner">
+      <span class="dock-indicator" aria-hidden="true"></span>
+    </div>
+  </nav>
+</div>
+
+<div id="onboarding" class="onboarding" hidden></div>
+<div id="sheets"></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<div id="live-polite" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<div id="live-assertive" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
+<noscript><p class="noscript">Clutch needs JavaScript turned on to pick your best card.</p></noscript>
+</body>
+</html>
