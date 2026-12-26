@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>From AI to agents</title>
+<meta name="claude:search" content="An interactive explainer showing how AI, machine learning and LLMs lead to prompts, agents, skills, loops and graphs. The reader spins a 3D stack and taps its layers, steps through a sample agent run, and opens the files behind each layer. Dark terminal look with neon green and orange. Also: AI agents 101, agent anatomy guide.">
+<meta name="description" content="A plain-English visual guide: agents are prompts plus automation, and you can open every piece in a text editor.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tryyentaai.github.io/other/agent-stack/">
+<meta property="og:title" content="An agent is prompts plus automation">
+<meta property="og:description" content="Spin the stack, watch an agent run, and open the files behind it.">
+<meta property="og:image" content="https://tryyentaai.github.io/other/agent-stack/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Two colours carry meaning everywhere: orange = the trained model, green = text and code people write. */
+:root{color-scheme:dark;--bg:#0c0b0a;--up:#171512;--line:#38332c;--ink:#f4efe6;--dim:#b5aca0;--g:#5dff9b;--o:#ff8b3d;
+--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:68px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(44px,7vw,88px) max(16px,calc((100vw - 1160px)/2))}
+.alt{background:var(--up)}
+h1,h2,h3{font-family:var(--mono);font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);letter-spacing:-.03em}
+h2{font-size:clamp(26px,3.6vw,38px);letter-spacing:-.02em;margin-bottom:14px}
+h3{font-size:19px;margin-bottom:8px}
+p{margin:0 0 14px;max-width:66ch}
+.g{color:var(--g)}.o{color:var(--o)}.dim{color:var(--dim)}
+button{font:500 15px var(--mono);color:var(--ink);background:none;border:1px solid #6b6256;border-radius:6px;min-height:44px;padding:8px 16px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button.main{background:var(--g);border-color:var(--g);color:#06170c}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+pre{margin:0;font:14px/1.6 var(--mono);overflow-x:auto}
+code{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;display:flex;gap:4px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line);padding:0 max(8px,calc((100vw - 1176px)/2));scrollbar-width:none}
+nav a{flex:none;font:500 14px var(--mono);color:var(--dim);text-decoration:none;padding:14px 10px;border-bottom:2px solid transparent}
+nav a:hover,nav a.on{color:var(--ink)}nav a.on{border-color:var(--g)}
+</style>
+<nav aria-label="Sections">
+<a href="#stack">Stack</a><a href="#history">History</a><a href="#run">Watch it run</a><a href="#files">Open the files</a><a href="#shapes">Loops and graphs</a><a href="#limits">Fine print</a>
+</nav>
+
+<style>
+#stack{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 56px;align-items:center;padding-block:clamp(28px,4vw,56px)}
+#stack svg{width:100%;max-width:540px;display:block;grid-row:1/3;grid-column:2;justify-self:center}
+#stack h1+p{font-size:19px;margin-top:18px}
+#info{border-top:1px solid var(--line);padding-top:20px;align-self:start}
+#info h2{font-size:26px}
+#info .txt{min-height:9.5em}
+#info .row{display:flex;gap:10px;margin-top:8px}
+.slab{cursor:pointer;outline:none}
+#pic{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}#pic.drag{cursor:grabbing}
+#hint{margin:0;font-size:15px;color:var(--dim)}
+.slab polygon{transition:fill .3s,stroke .3s;stroke-width:1.2;stroke-linejoin:round}
+.slab path{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:stroke .3s}
+.slab line{stroke:#6b6256;stroke-width:1}.slab circle{fill:#fff}
+.slab text{font:500 18px var(--mono);transition:fill .3s}
+.slab:focus-visible text{text-decoration:underline}
+@media(max-width:820px){#stack{grid-template-columns:minmax(0,1fr)}#stack svg{grid-row:auto;grid-column:auto}#info .txt{min-height:0}}
+</style>
+<header class="band" id="stack">
+<div>
+<h1>An agent is prompts plus automation</h1>
+<p>AI did not leap to agents by magic. One <b class="o">trained model</b> sits at the bottom. Everything stacked on it is <b class="g">text and ordinary code</b> that you can open and read.</p>
+</div>
+<svg id="pic" viewBox="0 0 440 490" role="group" aria-label="Stack of eight layers, from AI at the bottom to graph at the top"></svg>
+<div id="info">
+<div class="txt" aria-live="polite"><h2 id="iName"></h2><p id="iWhat"></p><p id="iDisk" class="dim"></p></div>
+<div class="row"><button id="down">Down a layer</button><button id="up" class="main">Add the next layer</button></div>
+<p id="hint" style="margin-top:14px">Drag the stack to spin it. Tap a layer to pull it open.</p>
+</div>
+</header>
+
+<style>
+.two>.nest{align-self:center;padding:24px}
+.nest{border:2px solid var(--o);border-radius:14px;padding:18px;background:rgb(255 139 61/.07)}
+.nest .nest{margin-top:16px}
+.nest p{margin:0;font-size:16px}
+.nest h3{color:var(--o)}
+.nest>.nest>.nest>.nest{background:var(--o);color:#1c0c02}
+.nest>.nest>.nest>.nest h3{color:#1c0c02}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px 56px}
+.time{list-style:none;margin:20px 0 0;padding:0}
+.time li{display:grid;grid-template-columns:4.2em minmax(0,1fr);padding:10px 0;border-top:1px solid var(--line);font-size:16px}
+.time b{font-family:var(--mono);color:var(--o)}.time b.g{color:var(--g)}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band alt" id="history">
+<div class="two">
+<div>
+<h2>AI is the field, and each breakthrough sits inside it</h2>
+<p>People often say machine learning turned into AI. It is the other way round: AI was the goal first, and machine learning became the method that worked.</p>
+<ol class="time">
+<li><b>1956</b><span>The Dartmouth workshop gives AI its name</span></li>
+<li><b>1959</b><span>Arthur Samuel popularises “machine learning” with a checkers program</span></li>
+<li><b>2017</b><span>The transformer design arrives, the basis of today’s LLMs</span></li>
+<li><b>2022</b><span>ChatGPT makes the prompt a tool for everyone</span></li>
+<li><b class="g">2022</b><span>The ReAct paper has a model alternate reasoning with actions, the core agent pattern</span></li>
+<li><b class="g">2025</b><span>Anthropic introduces Agent Skills: know-how packed in folders</span></li>
+</ol>
+</div>
+<div class="nest"><h3>Artificial intelligence</h3><p>Any machine doing work that seems to need thinking, hand-written rules included.</p>
+<div class="nest"><h3>Machine learning</h3><p>The machine finds the rules itself, from examples.</p>
+<div class="nest"><h3>Deep learning</h3><p>Machine learning with many-layered neural networks.</p>
+<div class="nest"><h3>Large language model</h3><p>A deep network trained on huge amounts of text to predict what comes next. Give it a prompt and it continues.</p></div></div></div></div>
+</div>
+</section>
+
+<style>
+#log{list-style:none;margin:24px 0;padding:0;display:grid;gap:8px}
+#log li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 18px;padding:14px 16px;border-radius:8px;background:var(--up)}
+#log li.new{animation:in .35s}
+#log b{font:600 15px/1.6 var(--mono)}
+#log code{display:block;margin-top:4px;color:var(--dim);font-size:14px;white-space:pre-wrap}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.meter{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;font:500 15px var(--mono)}
+.meter i{grid-column:1/3;height:14px;background:var(--up);border-radius:7px;overflow:hidden}
+.meter i span{display:block;height:100%;background:var(--g);transition:width .35s}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:600px){#log li{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="run">
+<h2>Watch an agent run: it is one growing prompt</h2>
+<p>The model never touches your computer. It writes a request, plain code carries it out, and the result is pasted onto the end of the text. Then the whole text goes back to the model.</p>
+<ol id="log"></ol>
+<div class="meter"><span>Text in the prompt so far</span><span id="size"></span><i><span id="bar"></span></i></div>
+<div class="row" style="margin-top:20px"><button class="main" id="play">Play the run</button><button id="step">Next step</button><button id="reset">Start over</button></div>
+<p class="dim" style="margin-top:16px;font-size:15px">Sample run, shortened. The character count covers the text shown here.</p>
+</section>
+
+<style>
+#tabs{display:flex;gap:8px;overflow-x:auto;margin:22px 0 0;padding:3px}
+#tabs button{flex:none}
+#tabs [aria-selected=true]{background:var(--g);border-color:var(--g);color:#06170c}
+.desk{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.desk>div{padding:20px}
+.desk>div+div{border-left:1px solid var(--line)}
+#tree{color:var(--g);margin-bottom:18px}
+.desk p{font-size:16px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;font:500 15px var(--mono)}
+#src{min-height:23em}
+@media(max-width:820px){.desk{grid-template-columns:minmax(0,1fr)}.desk>div+div{border-left:0;border-top:1px solid var(--line)}#src{min-height:0}}
+</style>
+<section class="band alt" id="files">
+<h2>Open the files: there is no secret layer</h2>
+<p>The same job, a weekly report, built five ways. Pick a layer to see what is saved on disk.</p>
+<div id="tabs" role="tablist" aria-label="Layers"></div>
+<div class="desk" role="tabpanel" id="panel" aria-labelledby="t0">
+<div><pre id="tree"></pre><p id="note"></p></div>
+<div><div class="bar"><span id="fname"></span><button id="copy">Copy</button></div><pre id="src"></pre></div>
+</div>
+<p class="dim" style="margin-top:16px;font-size:15px">Agent and skill files follow Claude Code’s layout; other tools use similar ones. The loop and graph are sketches: <code>run()</code> stands for whatever calls your agent.</p>
+</section>
+
+<style>
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 56px;margin-top:28px}
+.figs svg{width:100%;display:block;margin-bottom:16px}
+.figs rect{fill:var(--up);stroke:var(--g);stroke-width:2}
+.figs .chk{stroke:var(--ink);stroke-dasharray:6 5}
+.figs text{font:500 17px var(--mono);fill:var(--ink);text-anchor:middle}
+.figs text.s{font-size:16px;fill:var(--dim)}
+.figs path{fill:none;stroke:var(--g);stroke-width:2.5;marker-end:url(#ar)}
+.figs .dot{fill:#fff;filter:drop-shadow(0 0 5px var(--g))}
+@media(prefers-reduced-motion:reduce){.figs .dot{display:none}}
+.figs path.back{stroke:var(--dim);marker-end:url(#ad)}
+@media(max-width:820px){.figs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="shapes">
+<h2>Loops repeat the work, graphs route it</h2>
+<p>Neither one makes the model smarter. Both are ordinary automation deciding which prompt runs next.</p>
+<div class="figs">
+<div>
+<svg viewBox="0 0 460 250" role="img" aria-label="Loop: the agent works, a check runs, a fail goes back to the agent, a pass is done">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--g);stroke:none;marker-end:none"/></marker><marker id="ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--dim);stroke:none;marker-end:none"/></marker></defs>
+<rect x="6" y="95" width="112" height="60" rx="8"/><text x="62" y="131">Agent</text>
+<rect class="chk" x="174" y="95" width="112" height="60" rx="8"/><text x="230" y="131">Check</text>
+<rect x="342" y="95" width="112" height="60" rx="8"/><text x="398" y="131">Done</text>
+<path d="M118 125H172"/><path d="M286 125H340"/><text class="s" x="313" y="86">pass</text>
+<path class="back" d="M230 155V205H62V158"/><text class="s" x="146" y="230">fail: try again</text>
+<circle class="dot" r="6"><animateMotion dur="7s" repeatCount="indefinite" path="M62 125H230V205H62V125H230V205H62V125H398"/></circle>
+</svg>
+<h3>Loop</h3><p>Keep going until a check passes or the limit is reached. An agent already has a small loop inside it; this one wraps the whole job.</p>
+</div>
+<div>
+<svg viewBox="0 0 460 250" role="img" aria-label="Graph: a planner sends work to research and data at the same time, both go to a writer, and a review step can send it back">
+<rect x="6" y="75" width="96" height="54" rx="8"/><text x="54" y="108">Plan</text>
+<rect x="150" y="20" width="124" height="54" rx="8"/><text x="212" y="53">Research</text>
+<rect x="150" y="130" width="124" height="54" rx="8"/><text x="212" y="163">Data</text>
+<rect x="334" y="75" width="110" height="54" rx="8"/><text x="389" y="108">Write</text>
+<rect class="chk" x="334" y="184" width="110" height="54" rx="8"/><text x="389" y="217">Review</text>
+<path d="M102 92L148 52"/><path d="M102 112L148 150"/><path d="M274 52L332 90"/><path d="M274 152L332 114"/><path d="M375 129V182"/><path class="back" d="M405 184V132"/>
+<text class="s" x="212" y="108">side by side</text>
+<circle class="dot" r="6"><animateMotion dur="4s" repeatCount="indefinite" path="M54 102L102 92L148 52L212 47L274 52L332 90L375 102V211L405 211V102"/></circle>
+<circle class="dot" r="6"><animateMotion dur="4s" repeatCount="indefinite" path="M54 102L102 112L148 150L212 157L274 152L332 114L375 102V211L405 211V102"/></circle>
+</svg>
+<h3>Graph</h3><p>Several steps joined by arrows. Each box is an agent, a single prompt or plain code. Arrows can split, join and go back, so a loop is simply a graph with one return arrow.</p>
+</div>
+</div>
+</section>
+
+<style>
+.lim{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 56px;margin-top:26px}
+.lim div{border-top:2px solid var(--o);padding-top:16px}
+.lim p{margin:0}
+@media(max-width:700px){.lim{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band alt" id="limits">
+<h2>Where the simple version stops being true</h2>
+<div class="lim">
+<div><h3>The file is the recipe, not the cook</h3><p>An agent file does nothing alone. It needs a model to read it, tools it may use, and a program that runs the loop.</p></div>
+<div><h3>It is not a fixed script</h3><p>Ordinary automation follows the same steps each time. In an agent the model chooses the next step, so two runs can differ.</p></div>
+<div><h3>A tidy file is not a safe agent</h3><p>Instructions ask; permissions enforce. If it must never send an email, do not give it the email tool.</p></div>
+<div><h3>More layers are not better</h3><p>Every layer adds cost and more ways to fail. Move up only when the layer below falls short.</p></div>
+</div>
+</section>
+
+<style>
+.pick{margin:24px 0 0;padding:0;list-style:none}
+.pick li{display:grid;grid-template-columns:minmax(0,1fr) 7em;gap:20px;align-items:baseline;border-top:1px solid #1d6b3d;padding:14px 0;font-size:18px}
+.pick b{font:600 20px var(--mono);text-align:right}
+#pick{background:var(--g);color:#06170c}
+</style>
+<section class="band" id="pick">
+<h2>Which layer do you need?</h2>
+<ul class="pick">
+<li><span>I need one answer, once</span><b>Prompt</b></li>
+<li><span>It has to look things up or change things along the way</span><b>Agent</b></li>
+<li><span>I keep pasting in the same instructions and templates</span><b>Skill</b></li>
+<li><span>I can test whether the result is right, and it may take a few tries</span><b>Loop</b></li>
+<li><span>Different steps need different specialists or run side by side</span><b>Graph</b></li>
+</ul>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+
+/* ---------- Stack ---------- */
+const L=[
+ ['AI','The whole field: getting machines to do work that seems to need thinking.','An idea, not a file.'],
+ ['Machine learning','Show a program many examples and it works out the pattern, instead of you writing every rule.','Training data plus a training program.'],
+ ['LLM','Machine learning aimed at language. It reads text and predicts what comes next, which turns out to cover answering, summarising and coding.','A very large file of numbers, called weights.'],
+ ['Prompt','The text you hand the model. From here up, you are writing, not training.','A few lines of text.'],
+ ['Agent','Standing instructions, plus tools, plus a program that keeps prompting the model until the job is done.','One instruction file. The app you run it in supplies the rest.'],
+ ['Skill','Know-how an agent opens only when the task calls for it: steps, templates, examples and scripts.','A folder with one main instruction file.'],
+ ['Loop','Automation that runs the work again until a check passes.','A short script or a schedule.'],
+ ['Graph','A map of steps, with rules for which one goes next. This is how several agents work as a team.','A script or config file listing steps and arrows.']];
+let cur=4;
+
+/* Each layer is a real box, turned by yaw and pitch, then projected to SVG so it stays tappable and sharp. */
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,R=75,T=22,cx=112,TAU=Math.PI*2;
+const ring=(x,z,r,from=0,to=TAU,n=28)=>Array.from({length:n+1},(_,k)=>{const q=from+(to-from)*k/n;return[x+r*Math.cos(q),z+r*Math.sin(q)]});
+const net=cols=>{const at=cols.map((c,i)=>Array.from({length:c},(_,k)=>[-.6+1.2*i/(cols.length-1),c<2?0:-.55+1.1*k/(c-1)]));
+ return[...at.flat().map(q=>ring(q[0],q[1],.09,0,TAU,10)),...at.slice(1).flatMap((c,i)=>c.flatMap(q=>at[i].map(o=>[o,q])))]};
+const G=[
+ [ring(0,0,.62),ring(0,0,.3),[[-.85,0],[-.3,0]],[[.3,0],[.85,0]],[[0,-.85],[0,-.3]],[[0,.3],[0,.85]]],
+ net([2,3,1]),net([3,4,4,3]),
+ [[[-.65,-.45],[.6,-.45]],[[-.65,-.15],[.35,-.15]],[[-.65,.15],[.5,.15]],[[-.65,.45],[-.1,.45]],[[.1,.33],[.1,.57]]],
+ [ring(0,0,.72),[[-.35,-.3],[0,0],[-.35,.3]],[[.08,.3],[.42,.3]]],
+ [[[-.7,.5],[-.7,-.5],[-.2,-.5],[-.05,-.3],[.7,-.3],[.7,.5],[-.7,.5]],[[-.4,0],[.4,0]],[[-.4,.24],[.15,.24]]],
+ [ring(0,0,.58,.5,TAU-.15),[[.32,-.3],[.58,-.06],[.8,-.34]]],
+ [ring(-.6,0,.15),ring(0,-.5,.15),ring(0,.5,.15),ring(.6,0,.15),[[-.48,-.1],[-.12,-.4]],[[-.48,.1],[-.12,.4]],[[.12,-.4],[.48,-.1]],[[.12,.4],[.48,.1]]]];
+$('pic').innerHTML=L.map((l,i)=>`<g class="slab" tabindex="0" role="button" aria-label="${l[0]}" data-i="${i}">
+ ${'<polygon/>'.repeat(5)}<path/>${'<circle r="3"/>'.repeat(5)}<line/><rect width="216" height="30" fill="transparent"/><text>${l[0]}</text></g>`).join('');
+const slabs=[...document.querySelectorAll('.slab')];
+const parts=slabs.map(g=>({g,poly:[...g.querySelectorAll('polygon')],path:g.querySelector('path'),dots:[...g.querySelectorAll('circle')],line:g.querySelector('line'),hit:g.querySelector('rect'),text:g.querySelector('text')}));
+const goal=i=>i*36+(i>cur?95:0),H=L.map((_,i)=>calm?goal(i):goal(i)+220+i*90),V=L.map(()=>0);
+let yaw=.5,pitch=.55,spin=0,held=false,clock=0;
+const draw=()=>{
+ const c=Math.cos(yaw),n=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const P=(x,h,z)=>[(cx+R*(x*c-z*n)).toFixed(1),(392-h*cp+R*(x*n+z*c)*sp).toFixed(1)];
+ const faces=[[[1,-1],[1,1],n],[[1,1],[-1,1],c],[[-1,1],[-1,-1],-n],[[-1,-1],[1,-1],-c]];
+ parts.forEach((q,i)=>{const h=H[i];
+  q.g.style.opacity=Math.max(0,Math.min(1,1.6-(h-goal(i))/150));
+  faces.forEach(([a,b,d],k)=>{q.poly[k].style.display=d>0?'':'none';
+   if(d>0){q.poly[k].setAttribute('points',[P(a[0],h,a[1]),P(b[0],h,b[1]),P(b[0],h-T,b[1]),P(a[0],h-T,a[1])].join(' '));q.poly[k].style.fill=q.c[d>.707?1:0]}});
+  q.poly[4].setAttribute('points',[P(-1,h,-1),P(1,h,-1),P(1,h,1),P(-1,h,1)].join(' '));
+  q.path.setAttribute('d',G[i].map(l=>'M'+l.map(z=>P(z[0]*.9,h,z[1]*.9)).join('L')).join(''));
+  q.dots.forEach((e,k)=>{const f=(clock*.45+k/5)%1,on=i===cur&&!calm;e.style.display=on?'':'none';
+   if(on){const w=k*2.5+clock,o=P(.32*Math.cos(w),h+f*92,.32*Math.sin(w));e.setAttribute('cx',o[0]);e.setAttribute('cy',o[1]);e.style.opacity=Math.sin(f*Math.PI)}});
+  const y=392-(h-T/2)*cp,edge=cx+R*(Math.abs(c)+Math.abs(n));
+  q.line.setAttribute('x1',edge+3);q.line.setAttribute('x2',228);q.line.setAttribute('y1',y);q.line.setAttribute('y2',y);
+  q.hit.setAttribute('x',222);q.hit.setAttribute('y',y-15);q.text.setAttribute('x',234);q.text.setAttribute('y',y+6)})};
+let last=0,seen=true,busy=false;
+const tick=now=>{busy=false;if(!seen)return;const dt=Math.min(.033,(now-last)/1000||.016);last=now;clock+=dt;
+ for(let k=0;k<2;k++)H.forEach((h,i)=>{V[i]+=((goal(i)-h)*90-V[i]*13)*dt/2;H[i]+=V[i]*dt/2});
+ if(!held){yaw+=spin*dt+.16*Math.cos(clock*.5)*dt;spin*=.95}
+ draw();wake()};
+const wake=()=>{if(!busy&&!calm){busy=true;requestAnimationFrame(tick)}};
+const eye=new IntersectionObserver(e=>{seen=e[0].isIntersecting;wake()});eye.observe($('pic'));
+let from=null,moved=false;
+$('pic').addEventListener('pointerdown',e=>{from=[e.clientX,e.clientY];moved=false;held=true;$('pic').classList.add('drag')});
+addEventListener('pointermove',e=>{if(!from)return;const dx=e.clientX-from[0],dy=e.clientY-from[1];
+ if(!moved&&Math.hypot(dx,dy)<6)return;moved=true;from=[e.clientX,e.clientY];
+ yaw-=dx*.01;spin=-dx*.35;pitch=Math.max(.3,Math.min(.75,pitch+dy*.005));if(calm)draw()});
+for(const x of['pointerup','pointercancel'])addEventListener(x,()=>{from=null;held=false;$('pic').classList.remove('drag')});
+const show=i=>{cur=i;
+ slabs.forEach((s,k)=>{const o=k<3,on=k===i,off=k>i,p=s.querySelectorAll('polygon');
+  const c=off?['#0f0e0c','#0f0e0c','#12100e']:on?(o?['#a84a10','#d9651c','#ff8b3d']:['#1c8a4a','#2fc06d','#5dff9b']):(o?['#3d1f0c','#55290e','#6e3511']:['#0f3a21','#14502d','#1a673a']);
+  parts[k].c=c;p.forEach((e,n)=>{e.style.fill=c[n===4?2:1];e.style.stroke=off?'#4a443b':o?'#ff8b3d':'#5dff9b'});
+  s.querySelector('path').style.stroke=on?'#0c0b0a':off?'#4a443b':o?'#ff8b3d':'#5dff9b';
+  s.querySelector('text').style.fill=on?(o?'#ff8b3d':'#5dff9b'):off?'#968c7f':'#f4efe6';
+  s.setAttribute('aria-pressed',on)});
+ $('iName').textContent=L[i][0];$('iName').className=i<3?'o':'g';
+ $('iWhat').textContent=L[i][1];$('iDisk').textContent='What it physically is: '+L[i][2];
+ $('down').disabled=i===0;$('up').disabled=i===L.length-1;if(calm){H.forEach((_,k)=>H[k]=goal(k));draw()}};
+slabs.forEach((s,i)=>{s.onclick=()=>{if(!moved)show(i)};s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(i)}}});
+$('up').onclick=()=>show(cur+1);$('down').onclick=()=>show(cur-1);show(cur);draw();wake();
+
+/* ---------- Agent run ---------- */
+const S=[
+ [0,'Joins the agent file and your request into one text.','You are a careful developer. Run the tests before and after any change.\nTask: the sign-up form is broken. Fix it.'],
+ [1,'Reads the text and asks for a tool.','Run: npm test'],
+ [0,'Runs the command and pastes in the result.','1 failed: signup.js line 14, "emial" is not defined'],
+ [1,'Reads everything again and asks for an edit.','Edit signup.js line 14: change "emial" to "email"'],
+ [0,'Saves the edit and notes that it worked.','Saved signup.js'],
+ [1,'Remembers the rule about testing, because it is still in the text.','Run: npm test'],
+ [0,'Runs the tests again.','12 passed'],
+ [1,'Asks for no more tools, so the program stops.','Fixed. A typo on line 14 broke the form. All 12 tests pass.']];
+let n=3;const total=S.reduce((a,s)=>a+s[2].length,0);
+const run=anim=>{
+ $('log').innerHTML=S.slice(0,n).map((s,i)=>`<li class="${anim&&i===n-1?'new':''}"><b class="${s[0]?'o':'g'}">${s[0]?'Model':'Plain code'}</b><div>${s[1]}<code>${s[2]}</code></div></li>`).join('');
+ const c=S.slice(0,n).reduce((a,s)=>a+s[2].length,0);
+ $('size').textContent=c+' characters';$('bar').style.width=c/total*100+'%';
+ $('step').disabled=n===S.length;$('step').textContent=n===S.length?'Finished':'Next step'};
+let timer=0;
+const stop=()=>{clearInterval(timer);timer=0;$('play').textContent=n===S.length?'Play again':'Play the run'};
+$('play').onclick=()=>{if(timer)return stop();if(n===S.length)n=0;$('play').textContent='Pause';
+ const go=()=>{n++;run(true);if(n===S.length)stop()};timer=setInterval(go,1300);go()};
+$('step').onclick=()=>{n++;run(true);stop()};$('reset').onclick=()=>{n=1;run(true);stop()};run();
+
+/* ---------- Files ---------- */
+const F=[
+ ['Prompt','(nothing saved)','You type it, you get an answer, and it is gone. Next week you type it again.','What you type',
+`Summarise this week's sales numbers in five
+bullet points for my manager. Lead with the
+biggest change.
+
+[paste numbers here]`],
+ ['Agent','.claude/\n└─ agents/\n   └─ reporter.md','The prompt, saved with a name and a list of allowed tools. That is the whole agent file.','reporter.md',
+`---
+name: reporter
+description: Writes the weekly sales report
+tools: Read, Write, Bash
+---
+
+You write the weekly sales report.
+
+1. Read the newest file in data/.
+2. Compare it with the week before.
+3. Write five bullet points to report.md.
+   Lead with the biggest change.
+
+Never guess a number. If one is missing, say so.`],
+ ['Skill','.claude/\n└─ skills/\n   └─ weekly-report/\n      ├─ SKILL.md\n      ├─ references/\n      │  └─ style-guide.md\n      ├─ scripts/\n      │  └─ compare.py\n      └─ assets/\n         └─ template.md','A folder, not a file. The agent sees the description first and opens the rest only if it fits the task. Any agent can share it.','SKILL.md',
+`---
+name: weekly-report
+description: Use when asked for a weekly sales
+  report or a week-over-week comparison
+---
+
+# Weekly report
+
+1. Run scripts/compare.py on the two newest
+   files in data/. Do not do the maths yourself.
+2. Fill in assets/template.md.
+3. Check the wording against
+   references/style-guide.md.`],
+ ['Loop','loop.py\ncheck.py','Ten lines of ordinary code around the agent. The check and the limit matter most: without them it can run forever.','loop.py',
+`from check import problems   # returns a list
+
+task = "Write this week's report"
+
+for attempt in range(3):          # hard limit
+    report = run("reporter", task)
+    found = problems(report)      # the check
+    if not found:
+        break                     # done
+    task = f"Fix these: {found}\\n\\n{report}"
+else:
+    print("Still failing. Ask a person.")`],
+ ['Graph','graph.py\nagents/\n├─ researcher.md\n├─ analyst.md\n├─ writer.md\n└─ reviewer.md','Four instruction files and a script that passes text between them. One agent’s answer becomes part of the next one’s prompt.','graph.py',
+`topic = "This week's sales"
+
+news    = run("researcher", topic)
+numbers = run("analyst", topic)
+
+for attempt in range(3):
+    draft   = run("writer", news + numbers)
+    verdict = run("reviewer", draft)
+    if verdict.startswith("APPROVED"):
+        break
+    news += "\\nReviewer said: " + verdict
+
+# news and numbers do not depend on each
+# other, so a real graph runs them together.`]];
+$('tabs').innerHTML=F.map((f,i)=>`<button role="tab" id="t${i}" aria-controls="panel">${f[0]}</button>`).join('');
+const tabs=[...$('tabs').children];
+const file=i=>{const f=F[i];tabs.forEach((b,k)=>{b.setAttribute('aria-selected',k===i);b.tabIndex=k===i?0:-1});
+ $('panel').setAttribute('aria-labelledby','t'+i);
+ $('tree').textContent=f[1];$('note').textContent=f[2];$('fname').textContent=f[3];$('src').textContent=f[4];$('copy').textContent='Copy'};
+tabs.forEach((b,i)=>{b.onclick=()=>file(i);b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const k=(i+d+tabs.length)%tabs.length;file(k);tabs[k].focus()}}});
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('src').textContent);$('copy').textContent='Copied'}catch{$('copy').textContent='Select the text to copy'}};
+file(2);
+
+/* ---------- Nav highlight ---------- */
+const links=[...document.querySelectorAll('nav a')];
+const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.hash==='#'+e.target.id))}),{rootMargin:'-30% 0px -65% 0px'});
+links.forEach(a=>spy.observe(document.querySelector(a.hash)));
+}
+</script>
+</body>
+</html>
