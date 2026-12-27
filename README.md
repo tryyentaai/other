@@ -4,6 +4,7 @@ Ryan's non-game apps, hosted on GitHub Pages as installable home-screen web apps
 
 | App | Link | What |
 |---|---|---|
+| Looper | https://tryyentaai.github.io/other/looper/ | Range caddie: calls shots in your ear, logs by tap or voice, grades GC3 numbers |
 | Clutch | https://tryyentaai.github.io/other/clutch/ | Best card for every purchase + credits tracker (no bank logins) |
 | Iron & Fuel | https://tryyentaai.github.io/other/iron-fuel/ | Adaptive home-gym coach (Protocol v3) |
 | Framewise | https://tryyentaai.github.io/other/framewise/ | Coaching camera for novices |

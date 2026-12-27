@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>NSMicrophoneUsageDescription</key><string>Looper listens for short replies like "nailed it" or "pushed left" so you can log shots hands-free.</string>
+<key>NSSpeechRecognitionUsageDescription</key><string>Turns your spoken shot feedback into a log entry.</string>
+<key>NSLocalNetworkUsageDescription</key><string>Connects to the Looper bridge on your simulator computer to receive GC3 shots.</string>
+<key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/><key>NSAllowsArbitraryLoadsInWebContent</key><true/></dict>
+<key>UIBackgroundModes</key><array><string>audio</string></array>
+<key>UILaunchScreen</key><dict/>
+<key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>
+</dict></plist>
