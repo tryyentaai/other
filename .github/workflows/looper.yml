@@ -1,0 +1,33 @@
+name: Looper
+on:
+  push:
+    paths: ['looper/**', '.github/workflows/looper.yml']
+permissions:
+  contents: read
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm test
+        working-directory: looper
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for iPhone (unsigned)
+        run: xcodebuild -project looper/ios/Looper.xcodeproj -scheme Looper -sdk iphoneos -configuration Release -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build | grep -E "error:|warning:|BUILD" ; test "${PIPESTATUS[0]}" = 0
+      - name: Build for simulator
+        run: xcodebuild -project looper/ios/Looper.xcodeproj -scheme Looper -sdk iphonesimulator -configuration Debug -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build | grep -E "error:|BUILD" ; test "${PIPESTATUS[0]}" = 0
+      - name: Launch and speak a call
+        run: |
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if 'iPhone' in x['name']][-1])")
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b >/dev/null
+          xcrun simctl install "$ID" dd/Build/Products/Debug-iphonesimulator/Looper.app
+          SIMCTL_CHILD_LOOPER_SELFTEST=1 xcrun simctl launch --console-pty "$ID" com.tryyentaai.looper > out.txt 2>&1 &
+          for i in $(seq 60); do sleep 2; grep -q SELFTEST out.txt && break; done
+          cat out.txt; grep -q "SELFTEST A caddie in your ear.|1|spoke" out.txt
