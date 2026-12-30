@@ -19,7 +19,7 @@
 
 <header id="top"><a href="#home" class="logo" aria-label="Chalkline, home"><span>Chalkline</span></a>
 <nav class="links" aria-label="Main"><a href="#menu">Services and pricing</a><a href="#team">Team</a><a href="#results">Before and after</a><a href="#safety">Safety</a></nav>
-<button id="openPattern" class="ghost" aria-haspopup="dialog"><svg class="ic"><use href="#i-pattern"/></svg><span>All pages</span></button>
+<button id="openPattern" class="ghost" aria-haspopup="dialog"><svg class="ic"><use href="#i-pattern"/></svg><span class="lg">All pages</span><span class="sm">Menu</span></button>
 <button class="cta" data-book><span>Book now</span></button></header>
 
 <main id="main">
@@ -37,6 +37,7 @@
       <div class="panel" id="panel">
         <h2>Pricing by treatment area</h2>
         <div class="seg" role="group" aria-label="What to do"><button data-mode="relax" aria-pressed="true">Botox and Dysport</button><button data-mode="fill" aria-pressed="false">Dermal filler</button></div>
+        <div class="areapick" id="areapick"><p>Choose an area or tap the photo</p><button data-step="-1" aria-label="Previous area">‹</button><label><select id="areaSel" aria-label="Treatment area"></select></label><button data-step="1" aria-label="Next area">›</button></div>
         <div class="chips scroll" id="chips"></div>
         <div id="fitCard" aria-live="polite"></div>
         <p class="fine">Estimates are based on typical unit ranges. Your provider will confirm your dose and total at your appointment. Model is AI-generated.</p>

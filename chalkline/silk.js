@@ -52,7 +52,7 @@ window.Silk = (function () {
         float depth=exp(-r*r*r)+.32*exp(-dot((q-vec2(0.,-.1))/vec2(.1,.2),(q-vec2(0.,-.1))/vec2(.1,.2)));
         if(uArm>.5)depth=.35+.5*exp(-dot(q,q)*2.);
         vec2 uv=toUv(q)-uTilt*(depth-.35)*.05; vec4 m=photo(uv,0.)*inside(uv);
-        float sh=photo(toUv(q)+vec2(-.03,.035),5.2).a*inside(toUv(q));
+        float sh=photo(toUv(q)+vec2(-.03,.035),5.2).a*smoothstep(0.,.14,toUv(q).x)*smoothstep(1.,.86,toUv(q).x)*smoothstep(1.,.93,toUv(q).y)*step(0.,toUv(q).y);
         bg*=1.-.55*sh*(1.-m.a);
         vec3 ph=m.rgb;
         if(uRing>.001){                              // chalk line around the chosen area, on both sides of the face
@@ -82,7 +82,7 @@ window.Silk = (function () {
     const small = Math.min(innerWidth, innerHeight) < 620;
     const load = (src, done) => new T.TextureLoader().load(src, (t) => { t.generateMipmaps = true; t.premultiplyAlpha = false; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); done(t); });
     if (photo) load(photo, (t) => { U.uTex.value = t; U.uReady.value = 1; load(arms, (q) => { U.uTex2.value = q; }); });
-    const mesh = new T.Mesh(new T.PlaneGeometry(9, 5.6, small ? 170 : 270, small ? 120 : 180), new T.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG }));
+    const mesh = new T.Mesh(innerWidth < 900 ? new T.PlaneGeometry(7, 9, small ? 130 : 190, small ? 170 : 240) : new T.PlaneGeometry(9, 5.6, 270, 180), new T.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG }));
     mesh.frustumCulled = false; scene.add(mesh);
     const view = { x: 0, y: 0, d: 5.2, tx: 0, ty: 0 };
     let W = 1, Hh = 1;
