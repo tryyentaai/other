@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Chalkline Denver</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-mark" viewBox="0 0 32 32"><path d="M16 3v10M16 19v10M3 16h10M19 16h10"/><circle cx="16" cy="16" r="2.4"/></symbol>
+<symbol id="i-pattern" viewBox="0 0 32 32"><path d="M5 6l9-2 1 9 3 0 1-9 8 3-1 20H6z"/><path d="M10 23h11" stroke-dasharray="2.5 2.5"/></symbol>
+<symbol id="i-needle" viewBox="0 0 32 32"><path d="M27 5L7 25M27 5c-4-1-6 2-5 5"/><path d="M7 25c-4 5 6 4 9 1s7-2 10 2" /></symbol>
+<symbol id="i-tape" viewBox="0 0 32 32"><path d="M3 11h26v10H3zM8 11v5M13 11v3M18 11v5M23 11v3"/></symbol>
+<symbol id="i-label" viewBox="0 0 32 32"><path d="M4 9h24v14H4z"/><path d="M7 12v8M25 12v8" stroke-dasharray="1.6 1.6"/><path d="M12 16h8"/></symbol>
+<symbol id="i-scissor" viewBox="0 0 32 32"><circle cx="8" cy="24" r="4"/><circle cx="24" cy="24" r="4"/><path d="M10.500 21L22 4M21.500 21L10 4"/></symbol>
+<symbol id="i-x" viewBox="0 0 32 32"><path d="M8 8l16 16M24 8L8 24"/></symbol>
+<symbol id="i-plus" viewBox="0 0 32 32"><path d="M16 7v18M7 16h18"/></symbol>
+<symbol id="i-check" viewBox="0 0 32 32"><path d="M6 17l7 7L27 8"/></symbol>
+</defs></svg>
+
+<header id="top"><a href="#home" class="logo" aria-label="Chalkline, home"><span>Chalkline</span></a>
+<nav class="links" aria-label="Main"><a href="#menu">Services and pricing</a><a href="#team">Team</a><a href="#results">Before and after</a><a href="#safety">Safety</a></nav>
+<button id="openPattern" class="ghost" aria-haspopup="dialog"><svg class="ic"><use href="#i-pattern"/></svg><span>All pages</span></button>
+<button class="cta" data-book><span>Book now</span></button></header>
+
+<main id="main">
+<section class="view" id="v-home">
+  <div id="stage"><div class="pin">
+    <canvas id="silk" aria-hidden="true"></canvas>
+    <div class="hero" id="hero">
+      <h1>Natural-looking Botox and&nbsp;filler in&nbsp;Denver</h1>
+      <div class="herofoot"><p>Chalkline is a boutique med spa in RiNo offering injectables, laser treatments and medical-grade skin care. Every new client starts with a one-on-one consultation and a treatment plan made for them.</p>
+      <div class="row"><button class="cta big" data-book>Book a consultation</button><button class="line big" data-go="fit">See pricing by area</button></div></div>
+    </div>
+    <p class="mid" id="mid">We look at your whole face first.</p>
+    <div class="fit" id="fit" inert>
+      <svg id="leader" aria-hidden="true"><path/></svg><div id="marks"></div>
+      <div class="panel" id="panel">
+        <h2>Pricing by treatment area</h2>
+        <div class="seg" role="group" aria-label="What to do"><button data-mode="relax" aria-pressed="true">Botox and Dysport</button><button data-mode="fill" aria-pressed="false">Dermal filler</button></div>
+        <div class="chips scroll" id="chips"></div>
+        <div id="fitCard" aria-live="polite"></div>
+        <p class="fine">Estimates are based on typical unit ranges. Your provider will confirm your dose and total at your appointment. Model is AI-generated.</p>
+      </div>
+    </div>
+  </div></div>
+
+  <section class="band concerns"><div class="g12"><div class="c5 stick"><h2>What would you like to improve?</h2><p>Not sure which treatment is right for you? Start with your concern and we’ll show you the options our providers recommend most often.</p></div><div class="c7" id="concerns"></div></div></section>
+
+  <section class="tape" id="tape"><div class="tapepin"><div class="tapehead"><h2>Your first visit</h2><div class="row"><button class="round" id="tPrev" aria-label="Previous step">‹</button><button class="round" id="tNext" aria-label="Next step">›</button></div></div>
+    <div class="track" id="track" tabindex="0" aria-label="First visit steps"></div></div></section>
+
+  <section class="band homeba"><div class="g12"><div class="c8"><h2>Before and after</h2><p>Small, thoughtful changes that still look like you. Drag to compare.</p></div><div class="c4 end"><a class="tlink" href="#results">View all results</a></div></div><div class="cases" id="homecases"></div><p class="fine">AI-generated examples, not real clients or treatment results.</p></section>
+
+  <section class="band teamstrip"><div class="g12"><div class="c8"><h2>Meet the team</h2></div><div class="c4 end"><a class="tlink" href="#team">View all providers</a></div></div><div id="teamstrip" class="labels"></div></section>
+
+  <section class="band flat"><div class="g12"><div class="c6"><h2>How much does Botox cost at Chalkline?</h2><p>We charge by the unit, so you only pay for what you need. Botox is $13.50 per unit and Dysport is $4.85 per unit. Most clients treat the forehead, frown lines and crow’s feet together, and we’ll always go over your total before we begin.</p><a class="tlink" href="#fit">Estimate your cost by area</a></div>
+    <div class="c6" id="flatbars"></div></div></section>
+
+  <section class="city" id="city"><div class="sectxt"><h2>Visit us in RiNo</h2><p>Our studio is on the ground floor of a renovated brick warehouse in the River North Art District, a short walk from the 38th and Blake station and the South Platte River. It’s quiet, comfortable and nothing like a doctor’s office. We see clients from RiNo, LoHi, Wash Park, Cherry Creek and across the Denver area.</p></div><svg id="scene" viewBox="0 0 1600 620" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Illustration of a brick warehouse beside a train line, with the Denver skyline and the snow-capped Front Range behind"></svg></section>
+</section>
+
+<section class="view" id="v-menu" hidden></section>
+<section class="view" id="v-team" hidden></section>
+<section class="view" id="v-results" hidden></section>
+<section class="view" id="v-safety" hidden></section>
+<section class="view" id="v-correction" hidden></section>
+<section class="view" id="v-first-visit" hidden></section>
+<section class="view" id="v-shop" hidden></section>
+<section class="view" id="v-studio" hidden></section>
+</main>
+
+<footer><div class="g12"><div class="c4"><a href="#home" class="logo big"><span>Chalkline</span></a><p>The Thimble Building, RiNo<br>Denver, CO 80205</p><p>Call or text (303) 555-0142<br>hello@chalkline.example</p></div>
+<div class="c3"><h3>Hours</h3><p>Monday to Thursday, 9 to 5<br>Friday, 9 to 4<br>Closed weekends</p></div>
+<div class="c5"><h3>Pages</h3><div class="flinks" id="flinks"></div></div></div>
+<p class="fine">Chalkline is a fictional studio, made as a design concept. The people, address and phone number are invented, the people and before-and-after photos are AI-generated, and bookings are not sent anywhere. Botox, Dysport, Restylane, Sculptra and the other product names belong to their owners. Nothing here is medical advice.</p></footer>
+
+<button id="planBtn" hidden><svg class="ic"><use href="#i-tape"/></svg><span id="planTxt"></span></button>
+<div id="toast" role="status"></div>
+<svg id="wipe" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
+
+<dialog id="pattern" aria-label="All pages"><div class="phead"><p>Where would you like to go?</p><button class="round dark" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div><div class="sheet" id="sheet"><svg id="pieces" viewBox="0 0 1200 760"></svg></div><nav id="plist" aria-label="All pages list"></nav></dialog>
+<dialog id="item" aria-label="Treatment details"><div id="itemBody"></div></dialog>
+<dialog id="book" aria-label="Book an appointment"><div class="bhead"><h2 id="bTitle">Book an appointment</h2><button class="round" data-close aria-label="Close booking"><svg class="ic"><use href="#i-x"/></svg></button></div><div id="bSteps" class="bsteps"></div><div id="bBody"></div></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="data.js"></script><script src="silk.js"></script><script src="app.js"></script>
+</body></html>
