@@ -71,7 +71,7 @@ window.Silk = (function () {
     const v = (n) => Array.from({ length: n }, () => new T.Vector4(0, 0, 0.1, 0));
     const col = (h) => { const c = new T.Color(); c.r = parseInt(h.slice(1, 3), 16) / 255; c.g = parseInt(h.slice(3, 5), 16) / 255; c.b = parseInt(h.slice(5, 7), 16) / 255; return c; };
     return { uTex: { value: tex }, uTex2: { value: tex }, uArm: { value: 0 }, uBox: { value: new T.Vector2(1.38, -1.2) }, uReady: { value: 0 }, uTime: { value: 0 }, uFold: { value: 1 }, uCut: { value: 9 }, uHand: { value: new T.Vector3(0, 0, 0) }, uPull: { value: new T.Vector2() }, uQuiet: { value: new T.Vector4(-1.3, 0.75, 0.12, 0) }, uSel: { value: new T.Vector4(0, 0.3, 0.1, 0.1) }, uRing: { value: 0 }, uTilt: { value: new T.Vector2() },
-      uDeep: { value: col('#4a2c2f') }, uBase: { value: col('#a06a70') }, uLit: { value: col('#d8aaa5') }, uSheen: { value: col('#fff3ee') }, uLight: { value: new T.Vector2(-0.62, 0.66) } };
+      uDeep: { value: col('#4a3334') }, uBase: { value: col('#a7797b') }, uLit: { value: col('#dcbcbb') }, uSheen: { value: col('#fff3ee') }, uLight: { value: new T.Vector2(-0.62, 0.66) } };
   }
 
   function create(canvas, photo, arms) {
