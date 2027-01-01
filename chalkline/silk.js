@@ -71,7 +71,7 @@ window.Silk = (function () {
     const v = (n) => Array.from({ length: n }, () => new T.Vector4(0, 0, 0.1, 0));
     const col = (h) => { const c = new T.Color(); c.r = parseInt(h.slice(1, 3), 16) / 255; c.g = parseInt(h.slice(3, 5), 16) / 255; c.b = parseInt(h.slice(5, 7), 16) / 255; return c; };
     return { uTex: { value: tex }, uTex2: { value: tex }, uArm: { value: 0 }, uBox: { value: new T.Vector2(1.38, -1.2) }, uReady: { value: 0 }, uTime: { value: 0 }, uFold: { value: 1 }, uCut: { value: 9 }, uHand: { value: new T.Vector3(0, 0, 0) }, uPull: { value: new T.Vector2() }, uQuiet: { value: new T.Vector4(-1.3, 0.75, 0.12, 0) }, uSel: { value: new T.Vector4(0, 0.3, 0.1, 0.1) }, uRing: { value: 0 }, uTilt: { value: new T.Vector2() },
-      uDeep: { value: col('#3d0219') }, uBase: { value: col('#9c0f36') }, uLit: { value: col('#e0405f') }, uSheen: { value: col('#ffdfe2') }, uLight: { value: new T.Vector2(-0.62, 0.66) } };
+      uDeep: { value: col('#4a2c2f') }, uBase: { value: col('#a06a70') }, uLit: { value: col('#d8aaa5') }, uSheen: { value: col('#fff3ee') }, uLight: { value: new T.Vector2(-0.62, 0.66) } };
   }
 
   function create(canvas, photo, arms) {
@@ -99,7 +99,7 @@ window.Silk = (function () {
     }
     const v3 = new T.Vector3();
     function project(x, y) { const z = 0.1; v3.set(x, y, z).project(cam); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * Hh]; }
-    function render(dt) { U.uTime.value += dt * 0.7; settle(Math.min(dt, 0.05)); place(); R.render(scene, cam); }
+    function render(dt) { U.uTime.value += dt * 0.45; settle(Math.min(dt, 0.05)); place(); R.render(scene, cam); }
     // a still of loose silk, used on page headers
     function still(o, w, h) {
       Object.assign(view, { x: o.x, y: o.y, d: o.d, tx: 0, ty: 0 }); U.uTime.value = o.t; R.setPixelRatio(1); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); place(); R.render(scene, cam);
