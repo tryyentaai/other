@@ -353,3 +353,25 @@ footer{background:#3a2426}footer .logo{font-size:56px}
 }
 @media(prefers-reduced-motion:reduce){.badge,.badge b,.archbig img,.teaseart i{animation:none}}
 .c12{grid-column:1/-1}
+
+/* ===== Welcome landing (personal, receiving; nothing in front of it) ===== */
+.welcome{background:radial-gradient(60% 70% at 80% 35%,#f4dbd2 0%,transparent 72%),radial-gradient(45% 50% at 5% 95%,var(--champ-l) 0%,transparent 70%),#f8f1ec}
+.welcome .hi{font-size:clamp(38px,4.2vw,60px);color:var(--madder);margin-bottom:6px;transform:rotate(-3deg);transform-origin:left}
+.welcome h1{font-size:clamp(42px,5.4vw,86px);max-width:12ch}
+.welcome .archbig img{animation:none}
+.sign{display:grid;gap:2px}.sign .hand{font-size:36px;transform:rotate(-4deg);transform-origin:left}.sign small{font-size:15px;opacity:.85}
+.polaroid{position:absolute;margin:0;background:#fffdfa;padding:10px 10px 0;box-shadow:0 18px 40px #3a242633;border-radius:4px;width:clamp(150px,13vw,200px)}
+.polaroid img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}.polaroid figcaption{font-size:20px;padding:6px 2px 10px;text-align:center;transform:none;display:block}
+.polaroid::before{content:"";position:absolute;top:-10px;left:50%;width:64px;height:20px;margin-left:-32px;background:#efe3ccd9;transform:rotate(-4deg)}
+.p1{left:max(-10px,calc(50% - 330px));bottom:4%;transform:rotate(-6deg)}.p2{right:max(-10px,calc(50% - 320px));top:2%;transform:rotate(5deg)}
+.walkin{background:var(--shell)}.whead{text-align:center;margin-bottom:clamp(28px,4vw,56px)}.whead h2{max-width:20ch;margin:0 auto}
+.steps4{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.steps4 li{display:grid;align-content:start;gap:8px;padding:30px 26px;border-radius:999px 999px var(--rad) var(--rad);background:var(--bone);box-shadow:inset 0 0 0 1px var(--champ-l);text-align:center;justify-items:center}
+.steps4 .ic{width:36px;height:36px;color:var(--champ2);margin:10px 0 6px;fill:none;stroke:currentColor;stroke-width:1.4}
+.steps4 b{font-family:var(--serif);font-weight:420;font-size:23px;line-height:1.2}.steps4 span{font-size:17.5px}
+@media(max-width:899px){
+  .welcome .hi{font-size:40px}.welcome h1{font-size:clamp(38px,10.4vw,56px)}
+  .lart{margin-top:40px;min-height:0}.polaroid{width:130px}.polaroid figcaption{font-size:16px}.p1{left:0;bottom:-6%}.p2{right:0;top:-4%}
+  .steps4{grid-template-columns:1fr 1fr;gap:14px}.steps4 li{padding:24px 16px}.steps4 b{font-size:20px}
+}
+@media(max-width:420px){.steps4{grid-template-columns:1fr}}
