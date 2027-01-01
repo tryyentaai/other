@@ -10,7 +10,7 @@ const wide = () => innerWidth >= 900;
 
 /* ---------- saved state: this browser only ---------- */
 const KEY = 'chalkline-1'; let S = { plan: [], visits: [] };
-try { const j = JSON.parse(localStorage.getItem(KEY) || '{}'); if (Array.isArray(j.plan)) S.plan = j.plan; if (Array.isArray(j.visits)) S.visits = j.visits; } catch (e) {}
+try { const j = JSON.parse(localStorage.getItem(KEY) || '{}'); if (Array.isArray(j.plan)) S.plan = j.plan; if (Array.isArray(j.visits)) S.visits = j.visits.map((v) => (v.t === 'imogen' ? { ...v, t: 'jane' } : v)); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} drawPlan(); };
 const toast = (t) => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2400); };
 const inPlan = (id) => S.plan.some((p) => p.id === id);
@@ -146,7 +146,7 @@ const tapeGo = (d) => { const tr = $('#track'); if (getComputedStyle($('.tapepin
 $('#tPrev').onclick = () => tapeGo(-1); $('#tNext').onclick = () => tapeGo(1);
 $('#track').addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); tapeGo(e.key === 'ArrowRight' ? 1 : -1); } });
 
-const face = (t) => `<span class="ph"><img src="img/${t.id}.webp?v=20270101d" width="768" height="960" loading="lazy" alt="${t.n}, ${t.r.toLowerCase()}"></span>`;
+const face = (t) => `<span class="ph"><img src="img/${t.id}.webp?v=20270101e" width="768" height="960" loading="lazy" alt="${t.n}, ${t.r.toLowerCase()}"></span>`;
 const caseCard = (c, k) => `<article class="case" data-k="${c.kind}" data-w="${c.who}"><div class="ba"><img src="img/${c.img}-before.webp" width="840" height="700" loading="lazy" alt="Before, ${c.a.toLowerCase()}. AI-generated example"><img src="img/${c.img}-after.webp" width="840" height="700" loading="lazy" alt="After, ${c.a.toLowerCase()}. AI-generated example"><em>Before</em><em>After</em><input type="range" id="${k}-${c.img}" min="0" max="100" value="50" aria-label="Compare before and after, ${c.a.toLowerCase()}"></div><h3>${c.a}</h3><p>${c.kind === 'Filler' ? c.q : c.kind + ', ' + c.q}, ${c.w.toLowerCase()} after treatment</p><p>Provider: ${who(c.who).n}, ${who(c.who).c}</p></article>`;
 document.addEventListener('input', (e) => { if (e.target.closest('.ba')) e.target.parentNode.style.setProperty('--s', e.target.value + '%'); });
 $('#homecases').innerHTML = [0, 3, 1].map((i) => caseCard(D.CASES[i], 'h')).join('');
@@ -205,7 +205,7 @@ const localISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(
 const nice = (d) => d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 function when() { const v = $('#evd').value; if (!v) return; const e = day(v), now = new Date(); now.setHours(0, 0, 0, 0); $('#when').innerHTML = D.EVENT.map(([n, t, w]) => { const d = new Date(e.getFullYear(), e.getMonth(), e.getDate() - n), late = d < now; return `<div class="${late ? 'late' : ''}"><b>${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</b><span>${t}<small>${late ? 'This date has passed. Call us to talk about other options.' : w}</small></span></div>`; }).join(''); }
 function build(r) {
-  if (built[r] || r === 'home' || r === 'pricing') return; built[r] = 1; $('#v-' + r).innerHTML = VIEWS[r](); if (PIC[r]) $('#v-' + r + ' .cloth').innerHTML = `<img src="img/${PIC[r]}.webp?v=20270101d" alt="">`; if (CL[r] && wide() && labSilk()) $('#v-' + r + ' .cloth').append(lab.still(CL[r], 1000, 760));
+  if (built[r] || r === 'home' || r === 'pricing') return; built[r] = 1; $('#v-' + r).innerHTML = VIEWS[r](); if (PIC[r]) $('#v-' + r + ' .cloth').innerHTML = `<img src="img/${PIC[r]}.webp?v=20270101e" alt="">`; if (CL[r] && wide() && labSilk()) $('#v-' + r + ' .cloth').append(lab.still(CL[r], 1000, 760));
   if (r === 'menu') { $('#cmp').innerHTML = cmp(); $('#mq').oninput = (e) => { const q = e.target.value.trim().toLowerCase(); let n = 0; $$('.grp').forEach((g) => { let k = 0; $$('.it', g).forEach((i) => { const ok = q.split(/\s+/).every((w) => i.dataset.s.includes(w) || (w.length > 3 && i.dataset.s.includes(w.replace(/(es|s)$/, '')))); i.style.display = ok ? '' : 'none'; k += ok; }); g.style.display = k ? '' : 'none'; n += k; }); $('#cmp').style.display = q ? 'none' : ''; $('#none').hidden = n > 0; }; }
   if (r === 'results') { const f = () => $$('.case').forEach((c) => c.hidden = ($('#fk').value && c.dataset.k !== $('#fk').value) || ($('#fw').value && c.dataset.w !== $('#fw').value)); $('#fk').onchange = $('#fw').onchange = f; }
   if (r === 'first-visit') { const d = new Date(); d.setDate(d.getDate() + 60); $('#evd').value = localISO(d); $('#evd').min = localISO(new Date()); $('#evd').oninput = when; when(); }
